@@ -23,7 +23,7 @@ class BodyType extends Model
 
     public function getImageUrlAttribute()
     {
-        return $this->image ? url(config('global.upload_path') . config('global.body_type_image_upload_dir') . $this->image) : '';
+        return get_uploaded_image_url($this->image, 'body_type_image_upload_dir');
     }
 
     public function creator()

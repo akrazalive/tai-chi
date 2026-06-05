@@ -19,6 +19,13 @@ class SpecialOccasion extends Model
         'deleted_by'
     ];
 
+    protected $appends = ['image_url'];
+
+    public function getImageUrlAttribute()
+    {
+        return get_uploaded_image_url($this->image, 'special_occasion_image_upload_dir');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
