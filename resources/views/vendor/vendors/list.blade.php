@@ -1,0 +1,175 @@
+@extends('vendor.templates.layout')
+@section('head')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+@endsection
+@section('content')
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card" id="vendorList">
+            <div class="card-header border-0 d-flex align-items-center justify-content-between">
+                <h5 class="card-title mb-0">Vendors</h5>
+                <div>
+                    <a class="btn btn-success" href="{{ route('vendor.vendors.create') }}">+ New Vendor</a>
+                </div>
+            </div>
+            <div class="card-body border border-dashed border-end-0 border-start-0">
+                <form>
+                    <div class="row g-3">
+                        <div class="col-xxl-5 col-sm-6">
+                            <div class="search-box">
+                                <input type="text" class="form-control search" placeholder="Search by business name, username, email..."
+                                    id="search_table">
+                                <i class="ri-search-line search-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="card-body pt-0 mt-4">
+                <div>
+                    <div class="table-responsive table-card mb-1">
+                        <table class="table table-nowrap align-middle" id="VendorsTable">
+                            <thead class="text-muted table-light">
+                                <tr class="text-uppercase">
+                                    <th>Sl No</th>
+                                    <th>Business Info</th>
+                                    <th>Owner</th>
+                                    <th>Username</th>
+                                    <th>Status</th>
+                                    <th>Approved</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@stop
+
+@section('script')
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    jQuery(document).ready(function () {
+        var table = $('#VendorsTable').DataTable({
+            responsive: true,
+            processing: true,
+            serverSide: true,
+            searching: false,
+            ajax: {
+                url: "{{ route('vendor.vendors.list') }}",
+                type: 'GET',
+                data: function (d) { d.search.value = $('#search_table').val(); }
+            },
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
+                { data: 'business_info', name: 'business_name', className: 'text-start' },
+                { data: 'owner_info', name: 'user.name', className: 'text-start' },
+                { data: 'username', name: 'user.username', className: 'text-start' },
+                { data: 'status', name: 'status', className: 'text-center', orderable: false },
+                { data: 'approved', name: 'approved', className: 'text-center', orderable: false, searchable: false },
+                { data: 'created_at', name: 'created_at', searchable: false, className: 'text-center' },
+                { data: 'action', orderable: false, searchable: false, className: 'text-center' }
+            ],
+            order: [[6, 'desc']],
+            pageLength: 10
+        });
+        $('#search_table').on('keyup', function () { table.draw(); });
+
+        $('body').on('click', '.remove-item-btn', function () {
+            let href = $(this).attr('href');
+            Swal.fire({
+                iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/trash.svg" class="img-fluid">',
+                text: 'Do you want to delete this vendor?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'No, keep it!',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({ url: href, type: 'delete', dataType: 'json', data: { "_token": "{{ csrf_token() }}" }, success: function (response) { if (response.status == 'success') { Swal.fire({ text: response.message, iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/tick.svg" class="img-fluid">', timer: 3000, timerProgressBar: true, showConfirmButton: false }).then(() => { window.location.reload(); }); } else { Swal.fire({ text: response.message, iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/close.svg" class="img-fluid">', icon: 'error' }); } }, error: function () { Swal.fire({ text: 'Something went wrong. Please try later.', iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/close.svg" class="img-fluid">', icon: 'error' }); } });
+                }
+            });
+        });
+
+        // Status Toggle
+        $('body').on('click', '.toggle_status', function () {
+            let id = $(this).data('id');
+            let status = $(this).is(':checked') ? 1 : 0;
+            // Additional check for approval if enabling
+            let isApproval = $(this).data('approval'); 
+            let confirmText = (status == 1 && isApproval == 1) ? 'Do you want to approve this vendor?' : 'Do you want to change the status?';
+            
+            // For simple toggle, maybe no confirm? User asked "give an option to approve vendor if need approval also add a toogle button to change status".
+            // Let's do a direct ajax without confirm for status toggle for better UX, or confirm if critical.
+            // Given "give an option to approve vendor if need approval", maybe the status toggle IS the approval mechanism if status moves from 0 to 1.
+            
+            $.ajax({
+                url: "{{ route('vendor.vendors.updateStatus') }}",
+                type: 'POST',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    id: id,
+                    status: status
+                },
+                success: function (response) {
+                    if (response.status == 'success') {
+                        Toastify({ text: response.message, duration: 3000, close: true, gravity: "top", position: "right", backgroundColor: "#4fbe87" }).showToast();
+                        $('#VendorsTable').DataTable().ajax.reload();
+                    } else {
+                        Toastify({ text: response.message, duration: 3000, close: true, gravity: "top", position: "right", backgroundColor: "#f3616d" }).showToast();
+                    }
+                },
+                error: function () {
+                    Toastify({ text: "Something went wrong.", duration: 3000, close: true, gravity: "top", position: "right", backgroundColor: "#f3616d" }).showToast();
+                }
+            });
+        });
+        // Verify Vendor
+        $('body').on('click', '.verify-btn', function() {
+            let id = $(this).data('id');
+            Swal.fire({
+                title: 'Verify Vendor?',
+                text: "This will approve and activate the vendor account.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, verify it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: "{{ route('vendor.vendors.updateStatus') }}",
+                        type: 'POST',
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            id: id,
+                            approve: 1 // Verify only
+                        },
+                        success: function (response) {
+                            if (response.status == 'success') {
+                                Swal.fire(
+                                    'Verified!',
+                                    response.message,
+                                    'success'
+                                ).then(() => {
+                                    $('#VendorsTable').DataTable().ajax.reload();
+                                });
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'Something went wrong.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>
+@stop

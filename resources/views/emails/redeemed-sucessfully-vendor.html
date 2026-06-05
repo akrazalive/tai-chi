@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Booking confirmation email" />
+    <title>Redeemed Successfully - Indulge Pass</title>
+    <style>
+        /* Basic email-safe styles */
+        body { margin:0; padding:0; background:#000000; font-family: Arial, Helvetica, sans-serif; color:#333; }
+        table { border-collapse:collapse; }
+        img { border:0; display:block; max-width:100%; height:auto; }
+        .container { width:100%; background:#000000; padding:15px 0; }
+        .card { max-width:600px; margin:10px auto; border-radius:10px; overflow:hidden; background:#ffffff; border:1px solid #000000; }
+        .content { padding:20px 30px; font-size:13px; line-height:1.5; color:#333; }
+        h1 { margin:0 0 10px; font-size:24px; text-align:center; }
+        h3 { margin:0 0 10px; font-size:17px; }
+        .two-col { width:100%; }
+        .two-col td { vertical-align:top; padding:6px 0; }
+        .right { text-align:right; }
+        .small { font-size:12px; color:#666; }
+        .cta { color:#EC1313; font-weight:600; text-decoration:none; }
+        .footer-icons img { height:35px; }
+    </style>
+</head>
+<body>
+    <div class="container" role="article" aria-label="Booking confirmation" style="background: #000000;">
+        <div class="card" role="presentation">
+            <table width="100%" role="presentation">
+                <tr>
+                    <td align="center" style="background:#171717;">
+                        <img src="https://dxbitprojects.com/indulge/public/admin_assets/banner-015048063.png" alt="Indulge Pass" title="Indulge Pass" style="display:block; width:100%; max-width:600px;">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="content">
+                        <h1 style="padding-bottom: 40px;">Discount Coupon Redeemed <br> for an Order</h1>
+
+                        <p style="margin:8px 0;">Hello {{Vendor Name}},</p>
+
+                        <p style="margin:8px 0;">This is to inform you that a discount coupon has been successfully redeemed for an order assigned to you</p>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:18px 0;">
+
+                        <table class="two-col" width="100%" role="presentation">
+                            <tr>
+                                <td colspan="2">
+                                    <h3>Order Details</h3>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="width:50%;"><strong>Order ID</strong></td>
+                                <td class="right" style="width:50%;">{{Order ID}}  </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Customer Name</strong></td>
+                                <td class="right">{{Customer Name}}  </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Coupon Code</strong></td>
+                                <td class="right">{{Coupon Code}} </td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Discount Amount</strong></td>
+                                <td class="right">{{Discount Amount}}</td>
+                            </tr>
+
+                            <tr>
+                                <td><strong>Order Value After Discount</strong></td>
+                                <td class="right">{{Final Amount}}</td>
+                            </tr>
+                        </table>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:18px 0;">
+
+                        
+                        <p style="margin:8px 0;">TPlease note that the discount has been applied at the system level and reflected in the order summary.</p>
+
+                        <div class="footer">
+                            <p>Warm regards, <br>
+                            <strong>Support Team</strong><br>
+                            {{ config('app.name') }}</p>
+                        </div>
+
+
+                        <p class="small">Do you still have questions? We are always at your service. You can email us at <a href="mailto:{{ $email }}" class="cta">{{ $email }}</a></p>
+
+                        <hr style="border:none; border-top:1px solid #eee; margin:18px 0;">
+
+                        <table width="100%" role="presentation">
+                            <tr>
+                                <td style="width:50%; padding-right:10px;">
+                                    <h3>Get the Indulge Pass <br> App now!</h3>
+                                    <p style="font-size:15px; margin:8px 0;">IndulgePass gives you access to exclusive restaurant offers, premium dining deals, and curated food experiences. Save more every time you dine, with handpicked restaurants and unbeatable discounts.</p>
+                                    <table width="100%" role="presentation">
+                                        <tr>
+                                            <td style="padding-right:8px;"><a href="{{ $appStoreLink }}" target="_blank"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-appstore-btn.png" alt="App Store" style="width:100%;"></a></td>
+                                            <td><a href="{{ $playStoreLink }}" target="_blank"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-playstore-btn.png" alt="Play Store" style="width:100%;"></a></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td style="width:50%;"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-mobile-app.png" alt="Mobile App" style="width:100%;"></td>
+                            </tr>
+                        </table>
+
+                        <div style="text-align:center; padding-top:16px;">
+                            <p style="margin:0 0 8px;">Follow us:</p>
+                            <table align="center" role="presentation" style="width:40%; margin:0 auto;">
+                                <tr class="footer-icons" style="text-align:center;">
+                                    @if($facebookUrl)
+                                    <td><a href="{{ $facebookUrl }}" target="_blank"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-facebook.png" alt="Facebook"></a></td>
+                                    @endif
+                                    @if($instagramUrl)
+                                    <td><a href="{{ $instagramUrl }}" target="_blank"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-inta.png" alt="Instagram"></a></td>
+                                    @endif
+                                    @if($linkedinUrl)
+                                    <td><a href="{{ $linkedinUrl }}" target="_blank"><img src="https://dxbitprojects.com/indulge/public/admin_assets/email-linkedin.png" alt="LinkedIn"></a></td>
+                                    @endif
+                                </tr>
+                            </table>
+                        </div>
+
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
