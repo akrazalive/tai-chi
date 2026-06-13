@@ -28,6 +28,24 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="min_hours">Min Hours</label>
+                                <input type="number" class="form-control" id="min_hours" name="min_hours"
+                                    placeholder="Enter min hours" value="{{ $min_hours }}">
+                            </div>
+                        </div>
+
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="max_hours">Max Hours</label>
+                                <input type="number" class="form-control" id="max_hours" name="max_hours"
+                                    placeholder="Enter max hours" value="{{ $max_hours }}">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="d-flex justify-content-between mb-3 mt-4">
                         <button type="button" class="btn btn-dark w-sm" onclick="history.back()">Back</button>
                         <button type="submit" class="btn btn-primary w-sm" id="submitButton">Submit</button>
@@ -62,6 +80,8 @@
         $("#dataForm").validate({
             rules: {
                 title: { required: true, maxlength: 255 },
+                min_hours: { digits: true },
+                max_hours: { digits: true },
                 sort_order: { required: true, digits: true },
                 status: { required: true }
             },

@@ -101,6 +101,10 @@ class User extends Authenticatable
     public function sleepHour() { return $this->belongsTo(SleepHour::class, 'sleep_hour_id'); }
     public function specialOccasion() { return $this->belongsTo(SpecialOccasion::class, 'special_occasion_id'); }
 
+    public function bothering_issues() { return $this->belongsToMany(BotheringIssue::class, 'user_bothering_issues'); }
+    public function main_goals() { return $this->belongsToMany(MainGoal::class, 'user_main_goals'); }
+    public function special_occasions() { return $this->belongsToMany(SpecialOccasion::class, 'user_special_occasions'); }
+
     /**
      * The attributes that should be hidden for serialization.
      *

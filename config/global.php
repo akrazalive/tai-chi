@@ -31,6 +31,23 @@ $config['app_api_token'] = env('API_TOKEN', 'developerschoice');
 $config['google_map_key'] = env('GOOGLE_API_KEY');
 $config['google_map_key_api_call'] = env('GOOGLE_API_KEY');
 
+$config['target_zones'] = [
+    '1' => "Back",
+    '2' => "Chest",
+    '3' => "Arms",
+    '4' => "Abs",
+    '5' => "Legs"
+];
+
+$config['avoid_training_zones'] = [
+    '1' => "Shoulder",
+    '2' => "Back",
+    '3' => "Wrist",
+    '4' => "Hip",
+    '5' => "Knee",
+    '6' => "Ankle"
+];
+
 define('PAYMENT_TYPE_CARD', 1);
 define('PAYMENT_TYPE_CASH', 2);
 define('PAYMENT_TYPE_WALLET', 3);

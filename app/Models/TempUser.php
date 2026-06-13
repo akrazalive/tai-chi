@@ -17,10 +17,14 @@ class TempUser extends Model
         'password',
         'otp_code',
         'otp_expires_at',
+        'temp_token',
+        'current_step',
+        'onboarding_data',
     ];
 
     protected $casts = [
         'otp_expires_at' => 'datetime',
+        'onboarding_data' => 'array',
     ];
 
     public function getEmailAttribute($value)

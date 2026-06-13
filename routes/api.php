@@ -97,3 +97,28 @@ Route::
 
             
         });
+
+Route::
+        namespace('App\Http\Controllers\api\v2')->middleware(['auth_trusted_app'])->prefix('v2')->name('api.v2.')->group(function () {
+            // Master Data Routes
+            Route::post('/master/body_types', 'MasterDataController@getBodyTypes')->name('master.body_types');
+            Route::post('/master/bothering_issues', 'MasterDataController@getBotheringIssues')->name('master.bothering_issues');
+            Route::post('/master/main_goals', 'MasterDataController@getMainGoals')->name('master.main_goals');
+            Route::post('/master/best_shapes', 'MasterDataController@getBestShapes')->name('master.best_shapes');
+            Route::post('/master/weight_changes', 'MasterDataController@getWeightChanges')->name('master.weight_changes');
+            Route::post('/master/tai_chi_familiarities', 'MasterDataController@getTaiChiFamiliarities')->name('master.tai_chi_familiarities');
+            Route::post('/master/workout_preferences', 'MasterDataController@getWorkoutPreferences')->name('master.workout_preferences');
+            Route::post('/master/training_frequencies', 'MasterDataController@getTrainingFrequencies')->name('master.training_frequencies');
+            Route::post('/master/workout_durations', 'MasterDataController@getWorkoutDurations')->name('master.workout_durations');
+            Route::post('/master/water_intakes', 'MasterDataController@getWaterIntakes')->name('master.water_intakes');
+            Route::post('/master/energy_levels', 'MasterDataController@getEnergyLevels')->name('master.energy_levels');
+            Route::post('/master/sleep_hours', 'MasterDataController@getSleepHours')->name('master.sleep_hours');
+            Route::post('/master/special_occasions', 'MasterDataController@getSpecialOccasions')->name('master.special_occasions');
+            
+            // Signup Flow Routes
+            Route::post('/signup/init', 'SignupController@initSignup')->name('signup.init');
+            Route::post('/signup/step', 'SignupController@saveOnboardingStep')->name('signup.step');
+            Route::post('/signup/state', 'SignupController@getSignupState')->name('signup.state');
+            Route::post('/signup/bmi-insights', 'SignupController@getBmiAndInsights')->name('signup.bmi_insights');
+            Route::post('/signup/complete', 'SignupController@completeSignup')->name('signup.complete');
+        });

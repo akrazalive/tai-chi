@@ -22,6 +22,8 @@ class SleepHourController extends Controller
         $title = '';
         $sort_order = 0;
         $status = 1;
+        $min_hours = '';
+        $max_hours = '';
 
         if (!empty($id)) {
             $page_heading = "Edit Sleep Hour";
@@ -30,10 +32,12 @@ class SleepHourController extends Controller
                 $title = $item->title;
                 $sort_order = $item->sort_order;
                 $status = $item->status;
+                $min_hours = $item->min_hours;
+                $max_hours = $item->max_hours;
             }
         }
 
-        return view('admin.sleep_hours.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.sleep_hours.form', compact('page_heading', 'id', 'title', 'sort_order', 'status', 'min_hours', 'max_hours'));
     }
 
     public function store(Request $request)
@@ -42,6 +46,8 @@ class SleepHourController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'min_hours' => 'nullable|integer',
+            'max_hours' => 'nullable|integer',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
         ];
@@ -63,6 +69,8 @@ class SleepHourController extends Controller
             }
 
             $item->title = $request->title;
+            $item->min_hours = $request->min_hours;
+            $item->max_hours = $request->max_hours;
             $item->sort_order = $request->sort_order;
             $item->status = $request->status;
 

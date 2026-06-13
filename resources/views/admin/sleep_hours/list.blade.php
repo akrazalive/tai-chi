@@ -33,6 +33,8 @@
                                 <tr class="text-uppercase">
                                     <th>Sl No</th>
                                     <th>Title</th>
+                                    <th>Min Hours</th>
+                                    <th>Max Hours</th>
                                     <th>Sort Order</th>
                                     <th>Status</th>
                                     <th>Timestamps</th>
@@ -66,12 +68,14 @@
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
                 { data: 'title_info', name: 'title', className: 'text-start' },
+                { data: 'min_hours', name: 'min_hours', className: 'text-center' },
+                { data: 'max_hours', name: 'max_hours', className: 'text-center' },
                 { data: 'sort_order', name: 'sort_order', className: 'text-center' },
                 { data: 'status', name: 'status', className: 'text-center', orderable: false },
                 { data: 'timestamps', name: 'created_at', searchable: false, className: 'text-start' },
                 { data: 'action', orderable: false, searchable: false, className: 'text-center' }
             ],
-            order: [[4, 'desc']],
+            order: [[6, 'desc']],
             pageLength: 10
         });
         $('#search_table').on('keyup', function () { table.draw(); });

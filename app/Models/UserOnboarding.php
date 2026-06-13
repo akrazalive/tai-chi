@@ -16,7 +16,11 @@ class UserOnboarding extends Model
         'current_weight',
         'weight_unit',
         'target_weight',
+        'target_weight_unit',
         'age',
+        'gentle_flow_rating',
+        'breathing_rating',
+        'balance_rating',
     ];
 
     protected $casts = [
