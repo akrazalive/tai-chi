@@ -44,10 +44,10 @@
             <div class="container">
                 <div class="row">
                     <div class="col-lg-12">
-                        <div class="text-center mt-sm-5 mb-4 text-white-50">
+                        <div class="text-center mb-4 text-white-50">
                             <div>
                                 <a href="{{ route('admin.login') }}" class="d-inline-block auth-logo">
-                                    <img src="{{ asset('admin_assets/site_logo.png') }}" alt="{{env('APP_NAME')}}" height="50">
+                                    <img src="{{ asset('admin_assets/site_logo.png') }}" alt="{{env('APP_NAME')}}" height="80">
                                 </a>
                             </div>
                             <p class="mt-3 fs-15 fw-medium">Welcome Admin</p>

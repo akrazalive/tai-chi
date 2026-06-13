@@ -39,7 +39,7 @@
                     </div>
                     <div class="avatar-sm flex-shrink-0">
                         <span class="avatar-title bg-soft-success rounded fs-3">
-                            <i class="bx bx-user-circle text-success"></i>
+                            <i class="bx bx-user-circle text-white"></i>
                         </span>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="avatar-sm flex-shrink-0">
                         <span class="avatar-title bg-soft-primary rounded fs-3">
-                            <i class="bx bx-video text-primary"></i>
+                            <i class="bx bx-video text-white"></i>
                         </span>
                     </div>
                 </div>
@@ -88,7 +88,7 @@
                     </div>
                     <div class="avatar-sm flex-shrink-0">
                         <span class="avatar-title bg-soft-danger rounded fs-3">
-                            <i class="bx bxs-hot text-danger"></i>
+                            <i class="bx bxs-hot text-white"></i>
                         </span>
                     </div>
                 </div>
@@ -105,14 +105,14 @@
                         <p class="text-uppercase fw-medium text-muted text-truncate mb-0">Avg Daily Water Intake</p>
                     </div>
                 </div>
-                <div class="d-flex align-items-end justify-content-between mt-4">
+                <div class="d-flex align-items-end justify-content-between mt-0">
                     <div>
                         <h4 class="fs-22 fw-semibold ff-secondary mb-4"><span class="counter-value" data-target="2.4">2.4</span> Liters</h4>
                         <span class="text-muted fs-13">Per user average</span>
                     </div>
                     <div class="avatar-sm flex-shrink-0">
                         <span class="avatar-title bg-soft-info rounded fs-3">
-                            <i class="bx bx-water text-info"></i>
+                            <i class="bx bx-water text-white"></i>
                         </span>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 :root,
 [data-bs-theme=light] {
-    --vz-primary: #EC1313;
+    --vz-primary: #31A46A;
     --vz-secondary: #171717;
     --vz-success: #28B446;
     --vz-info: #299cdb;
@@ -54,8 +54,8 @@
 
 .btn-primary {
     --vz-btn-color: #FFFFFF;
-    --vz-btn-hover-bg: #bd0404;
-    --vz-btn-hover-border-color: #bd0404;
+    --vz-btn-hover-bg: #1A7245;
+    --vz-btn-hover-border-color: #1A7245;
 }
 
 .btn {
@@ -125,7 +125,7 @@
 }
 
 .btn-soft-primary {
-    --vz-btn-color: var(--vz-dark);
+    --vz-btn-color: var(--vz-white);
     --vz-btn-bg: var(--vz-primary);
 }
 
@@ -149,10 +149,10 @@
 
 .auth-one-bg .bg-overlay {
     background: #201818;
-    background: -webkit-linear-gradient(90deg, rgba(32, 24, 24, 1) 0%, rgba(44, 23, 23, 1) 100%);
-    background: -moz-linear-gradient(90deg, rgba(32, 24, 24, 1) 0%, rgba(44, 23, 23, 1) 100%);
-    background: linear-gradient(90deg, rgba(32, 24, 24, 1) 0%, rgba(44, 23, 23, 1) 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#201818", endColorstr="#2C1717", GradientType=1);
+    background: -webkit-linear-gradient(90deg, #4D4E51 0%, #0A0B0B 100%);
+    background: -moz-linear-gradient(90deg, #4D4E51 0%, #0A0B0B 100%);
+    background: linear-gradient(90deg, #4D4E51 0%, #0A0B0B 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#4D4E51", endColorstr="#0A0B0B", GradientType=1);
     opacity: .9;
 }
 
