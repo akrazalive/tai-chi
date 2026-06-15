@@ -224,6 +224,14 @@ Route::
             Route::post('special_occasions', 'SpecialOccasionController@store')->name('special_occasions.store');
             Route::delete('special_occasions/delete/{id}', 'SpecialOccasionController@destroy')->name('special_occasions.destroy');
 
+            // Workout Routes
+            Route::get('workouts', 'WorkoutController@index')->name('workouts.index');
+            Route::get('workouts/list', 'WorkoutController@get_list')->name('workouts.list');
+            Route::get('workouts/create', 'WorkoutController@create')->name('workouts.create');
+            Route::get('workouts/edit/{id}', 'WorkoutController@create')->name('workouts.edit');
+            Route::post('workouts', 'WorkoutController@store')->name('workouts.store');
+            Route::delete('workouts/delete/{id}', 'WorkoutController@destroy')->name('workouts.destroy');
+
 
             // Vendor Routes
             Route::get('vendors', 'VendorController@index')->name('vendors');

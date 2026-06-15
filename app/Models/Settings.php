@@ -27,5 +27,6 @@ class Settings extends Model
         'logo',
         'favicon',
         'plan_upgrade_discount_percentage',
+        'stripe_price_update_strategy',
     ];
 }

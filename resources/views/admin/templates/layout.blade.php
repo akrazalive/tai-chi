@@ -858,6 +858,13 @@
                             </a>
                         </li>
 
+                        <!-- Workouts Menu -->
+                        <li class="nav-item">
+                            <a class="nav-link menu-link {{ in_array(Route::currentRouteName(), ['admin.workouts.index', 'admin.workouts.create', 'admin.workouts.edit']) ? 'active' : '' }}" href="{{ route('admin.workouts.index') }}">
+                                <i class="ri-run-line"></i> <span data-key="t-workouts">Workouts</span>
+                            </a>
+                        </li>
+
                          <li class="nav-item">
                             <a class="nav-link menu-link {{ in_array(Route::currentRouteName(), ['admin.public_notifications', 'admin.public_notifications.create']) ? 'active' : '' }}"
                                 href="{{ route('admin.public_notifications') }}" role="button" aria-expanded="false">

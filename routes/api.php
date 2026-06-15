@@ -115,10 +115,33 @@ Route::
             Route::post('/master/sleep_hours', 'MasterDataController@getSleepHours')->name('master.sleep_hours');
             Route::post('/master/special_occasions', 'MasterDataController@getSpecialOccasions')->name('master.special_occasions');
             
+            // Login
+            Route::post('/login', 'AuthController@login')->name('login');
+
             // Signup Flow Routes
             Route::post('/signup/init', 'SignupController@initSignup')->name('signup.init');
             Route::post('/signup/step', 'SignupController@saveOnboardingStep')->name('signup.step');
             Route::post('/signup/state', 'SignupController@getSignupState')->name('signup.state');
             Route::post('/signup/bmi-insights', 'SignupController@getBmiAndInsights')->name('signup.bmi_insights');
+            Route::post('/signup/health-analytics', 'SignupController@getHealthAnalytics')->name('signup.health_analytics');
             Route::post('/signup/complete', 'SignupController@completeSignup')->name('signup.complete');
+
+            // Subscriptions & Plans
+            Route::post('/plans', 'SubscriptionController@getPlans')->name('plans.get');
+            Route::post('/subscriptions/start-trial', 'SubscriptionController@startTrial')->name('subscriptions.start_trial');
+
+            // Instant Payments
+            Route::post('/payment/init', 'SubscriptionController@initPayment')->name('payment.init');
+            Route::post('/payment/complete', 'SubscriptionController@completePayment')->name('payment.complete');
+
+            // Workouts
+            Route::post('/workouts/list', 'WorkoutController@list')->name('workouts.list');
+            Route::post('/workouts/details', 'WorkoutController@details')->name('workouts.details');
+
+            // Protected User Routes (Token passed in body as access_token)
+            Route::post('/profile/view', 'UserController@viewProfile')->name('profile.view');
+        });
+
+        Route::namespace('App\Http\Controllers\api\v2')->prefix('v2')->name('api.v2.webhooks.')->group(function () {
+            Route::post('/webhooks/stripe', 'StripeWebhookController@handle')->name('stripe');
         });

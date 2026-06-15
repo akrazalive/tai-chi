@@ -17,6 +17,7 @@
                                 <a class="nav-link mb-2" id="v-pills-social-tab" data-bs-toggle="pill" href="#v-pills-social" role="tab" aria-controls="v-pills-social" aria-selected="false">Social Media</a>
                                 <a class="nav-link mb-2" id="v-pills-links-tab" data-bs-toggle="pill" href="#v-pills-links" role="tab" aria-controls="v-pills-links" aria-selected="false">App Links</a>
                                 <a class="nav-link mb-2" id="v-pills-assets-tab" data-bs-toggle="pill" href="#v-pills-assets" role="tab" aria-controls="v-pills-assets" aria-selected="false">Logo & Assets</a>
+                                <a class="nav-link mb-2" id="v-pills-billing-tab" data-bs-toggle="pill" href="#v-pills-billing" role="tab" aria-controls="v-pills-billing" aria-selected="false">Billing Settings</a>
                             </div>
                         </div><!-- end col -->
                         <div class="col-md-9">
@@ -112,6 +113,22 @@
                                                     <img src="{{ get_image_url($settings->favicon, 'settings') }}" alt="Favicon" class="img-thumbnail" style="height: 32px;">
                                                 </div>
                                             @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Billing Settings -->
+                                <div class="tab-pane fade" id="v-pills-billing" role="tabpanel" aria-labelledby="v-pills-billing-tab">
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Stripe Price Update Strategy</label>
+                                            <select name="stripe_price_update_strategy" class="form-select">
+                                                <option value="grandfather" {{ ($settings->stripe_price_update_strategy ?? 'grandfather') == 'grandfather' ? 'selected' : '' }}>Grandfather Old Customers (Keep Old Price)</option>
+                                                <option value="update_all" {{ ($settings->stripe_price_update_strategy ?? '') == 'update_all' ? 'selected' : '' }}>Update All Customers to New Price (Next Billing Cycle)</option>
+                                            </select>
+                                            <small class="text-muted mt-2 d-block">
+                                                Determines what happens to existing active subscriptions when you change the price of a Membership Plan.
+                                            </small>
                                         </div>
                                     </div>
                                 </div>

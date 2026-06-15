@@ -11,6 +11,9 @@ use App\Helpers\EncryptionHelper;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Models\TrainingFrequency;
+use App\Models\EnergyLevel;
+use App\Models\TaiChiFamiliarity;
 
 class SignupController extends Controller
 {
@@ -209,6 +212,152 @@ class SignupController extends Controller
             $o_data['bmi'] = (string) $bmi;
             $o_data['category'] = $category;
 
+        } catch (\Exception $e) {
+            $message = "Something went wrong: " . $e->getMessage();
+        }
+
+        return response()->json([
+            'status' => $status,
+            'message' => $message,
+            'oData' => (object) $o_data,
+            'errors' => (object) $errors,
+        ]);
+    }
+
+    /**
+     * Health Analytics (Biological Age & BMI Summary)
+     */
+    public function getHealthAnalytics(Request $request)
+    {
+        $status = "0";
+        $message = "";
+        $o_data = [];
+        $errors = [];
+
+        try {
+            $request->validate([
+                'temp_token' => 'required|string',
+            ]);
+
+            $tempUser = TempUser::where('temp_token', $request->temp_token)->first();
+
+            if (!$tempUser) {
+                throw new \Exception("Invalid or expired session.");
+            }
+
+            $data = $tempUser->onboarding_data ?? [];
+
+            // 1. Calculations for BMI & Category
+            $height = $data['height'] ?? null;
+            $weight = $data['current_weight'] ?? null;
+            $age = $data['age'] ?? 30; // Default if missing
+            $training_frequency_id = $data['training_frequency_id'] ?? null;
+            $tai_chi_familiarity_id = $data['tai_chi_familiarity_id'] ?? null;
+            $energy_level_id = $data['energy_level_id'] ?? null;
+            $sleep_hour_id = $data['sleep_hour_id'] ?? null;
+
+            $bmi = 0;
+            $category = "Normal";
+            $insight_title = "Keep up the great work!";
+            $insight_desc = "Maintaining a normal BMI is great for your overall health.";
+
+            if ($height && $weight) {
+                $heightMeters = $height / 100;
+                $bmi = round($weight / ($heightMeters * $heightMeters), 1);
+
+                if ($bmi < 18.5) {
+                    $category = "Underweight";
+                    $insight_title = "Build healthy mass to improve immunity";
+                    $insight_desc = "Being underweight can compromise your immune system and lead to frailty.";
+                } elseif ($bmi >= 25 && $bmi < 30) {
+                    $category = "Overweight";
+                    $insight_title = "Gain more muscle to combat an unhealthy BMI";
+                    $insight_desc = "High blood pressure, heart disease, stroke, type 2 diabetes, some types of cancer, osteoarthritis, back pain, all cause mortality.";
+                } elseif ($bmi >= 30) {
+                    $category = "Obese";
+                    $insight_title = "Gain more muscle to combat an unhealthy BMI";
+                    $insight_desc = "High blood pressure, heart disease, stroke, type 2 diabetes, some types of cancer, osteoarthritis, back pain, all cause mortality.";
+                }
+            }
+
+            // Fetch Master Data Strings
+            $training_freq_str = $training_frequency_id ? (TrainingFrequency::find($training_frequency_id)->title ?? 'Unknown') : 'Not Set';
+            $tai_chi_str = $tai_chi_familiarity_id ? (TaiChiFamiliarity::find($tai_chi_familiarity_id)->title ?? 'Beginner') : 'Beginner';
+            $energy_str = $energy_level_id ? (EnergyLevel::find($energy_level_id)->title ?? 'Unknown') : 'Low';
+
+            // 2. Calculations for Biological Age Projection
+            $base_bio_age = $age;
+            
+            // Basic penalties logic
+            if ($bmi >= 25) {
+                $base_bio_age += ($bmi - 25) * 0.5;
+            } elseif ($bmi < 18.5) {
+                $base_bio_age += 1;
+            }
+            
+            // Assume lower ID or specific text means poor habits (simple logic for now)
+            if ($training_freq_str == 'Rarely' || stripos($training_freq_str, 'few') !== false) {
+                $base_bio_age += 2;
+            }
+            
+            $base_bio_age = round($base_bio_age, 1);
+            $target_bio_age = max(18, $age - 1); // Target is slightly younger than chronological age
+
+            // Generate arrays (4 weeks)
+            $traj_without = [];
+            $traj_with = [];
+            
+            $current_without = $base_bio_age;
+            $current_with = $base_bio_age;
+            
+            $step_with = ($base_bio_age - $target_bio_age) / 4; // smooth decrease
+
+            for ($i = 0; $i <= 4; $i++) {
+                if ($i == 0) {
+                    $traj_without[] = $current_without;
+                    $traj_with[] = $current_with;
+                } else {
+                    // Worsens or stays erratic
+                    $current_without = round($current_without + (rand(-2, 4) / 10), 1); 
+                    $traj_without[] = $current_without;
+                    
+                    // Smoothly improves
+                    $current_with = round($base_bio_age - ($step_with * $i), 1);
+                    $traj_with[] = $current_with;
+                }
+            }
+
+            $status = "1";
+            $message = "Health analytics fetched successfully.";
+            
+            $o_data['biological_age_chart'] = [
+                'x_axis_labels' => ['Today', 'Week 1', 'Week 2', 'Week 3', 'First month'],
+                'current_biological_age' => $base_bio_age,
+                'chronological_age' => $age,
+                'trajectory_without_app' => $traj_without,
+                'trajectory_with_app' => $traj_with,
+            ];
+
+            $o_data['active_level_summary'] = [
+                'bmi_data' => [
+                    'current_bmi' => $bmi,
+                    'target_normal_bmi' => 21.5,
+                    'category_name' => $category,
+                ],
+                'user_metrics' => [
+                    'exercise_frequency' => $training_freq_str,
+                    'activity_level' => $energy_str,
+                    'tai_chi_level' => $tai_chi_str,
+                ],
+                'dynamic_insight' => [
+                    'title' => $insight_title,
+                    'description' => $insight_desc,
+                ]
+            ];
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $message = "Validation Error";
+            $errors = $e->errors();
         } catch (\Exception $e) {
             $message = "Something went wrong: " . $e->getMessage();
         }

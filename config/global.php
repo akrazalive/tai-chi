@@ -7,7 +7,7 @@ $config['date_timezone'] = 'Asia/Dubai';
 $config['datetime_format'] = 'M d, Y h:i A';
 $config['date_format'] = 'M d, Y';
 $config['date_format_excel'] = 'd/m/Y';
-$config['default_currency_code'] = '£';
+$config['default_currency_code'] = 'AED';
 $config['booking_prefix'] = 'ING-';
 $config['user_prefix'] = 'ING';
 $config['device_prefix'] = "ING-";
@@ -24,6 +24,9 @@ $config['vendor_docs_upload_dir'] = 'taichai/users/'; // stored path includes fo
 $config['public_notification_upload_dir'] = 'taichai/public_notifications/';
 $config['body_type_image_upload_dir'] = 'taichai/body_types/';
 $config['special_occasion_image_upload_dir'] = 'taichai/special_occasions/';
+$config['workout_image_upload_dir'] = 'taichai/workouts/images/';
+$config['workout_video_upload_dir'] = 'taichai/workouts/videos/';
+$config['exercise_video_upload_dir'] = 'taichai/exercises/videos/';
 
 $config['app_allowed_roles'] = ['2', '3', '4', '5'];
 

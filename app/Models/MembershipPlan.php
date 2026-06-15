@@ -18,6 +18,13 @@ class MembershipPlan extends Model
         'trial_days',
         'no_of_days',
         'icon_image',
+        'discount_badge_text',
+        'monthly_price',
+        'offer_end_date',
+        'is_newcomer_gift',
+        'gift_banner_text',
+        'stripe_product_id',
+        'stripe_price_id',
         'status',
         'created_by',
         'updated_by'

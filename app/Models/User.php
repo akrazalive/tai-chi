@@ -62,6 +62,7 @@ class User extends Authenticatable
         'current_weight',
         'target_weight',
         'height',
+        'stripe_customer_id',
     ];
 
     public function membershipPlan()
@@ -172,67 +173,61 @@ class User extends Authenticatable
     }
     public static function get_user_profile_data($user_id)
     {
-        $user = User::with(['membershipPlan.categories'])->find($user_id);
+        $user = User::with([
+            'bodyType', 'bestShape', 'weightChange', 'taiChiFamiliarity', 
+            'workoutPreference', 'trainingFrequency', 'workoutDuration', 
+            'waterIntake', 'energyLevel', 'sleepHour', 'specialOccasion'
+        ])->find($user_id);
+
         if ($user) {
             $data = $user->toArray();
             
-            $categories_unlocked = 0;
-            if ($user->membershipPlan) {
-                $categories_unlocked = $user->membershipPlan->categories->count();
-                $data['membership_plan_title'] = $user->membershipPlan->title;
-                $data['membership_plan_price'] = $user->membership_paid_amount ?? $user->membershipPlan->price;
-            } else {
-                $data['membership_plan'] = (object)[];
-                $data['membership_plan_title'] = "No Plan";
-                $data['membership_plan_price'] = "0.00";
-            }
-            
-            $total_categories = Category::where('status', 1)->count();
-            
-            $data['categories_unlocked_count'] = $categories_unlocked;
-            $data['total_categories_count'] = $total_categories;
-            $data['categories_unlocked_text'] = $categories_unlocked . ' of ' . $total_categories;
+            // Format basic fields
+            $data['has_password'] = !empty($user->password) ? '1' : '0';
 
-            // Membership Duration Dates
-            $data['member_since'] = $user->created_at ? date('d M Y', strtotime($user->created_at)) : '';
-            $data['membership_expiry_date_formatted'] = $user->membership_expiry_date ? date('d M Y', strtotime($user->membership_expiry_date)) : '';
-            
-            $days_remaining = 0;
-            if ($user->membership_expiry_date) {
-                $now = time();
-                $expiry = strtotime($user->membership_expiry_date);
-                $diff = $expiry - $now;
-                $days_remaining = max(0, ceil($diff / (60 * 60 * 24)));
-            }
-            $data['days_remaining'] = $days_remaining;
-            $data['days_remaining_text'] = $days_remaining . ' days';
-
-            $has_active_plan = '0';
-            if ($user->membership_plan_id && (!$user->membership_expiry_date || $user->membership_expiry_date >= date('Y-m-d'))) {
-                $has_active_plan = '1';
-            }
-            $data['has_active_plan'] = $has_active_plan;
-            
-            // Analytics Data
-            $currency = config('global.default_currency_code', '£');
-            $redemptions = VoucherRedemption::where('user_id', $user_id);
-            $total_redemptions = $redemptions->count();
-            $total_savings = $redemptions->sum('amount_saved');
-
-            $top_category = \Illuminate\Support\Facades\DB::table('voucher_redemptions')
-                ->join('voucher_categories', 'voucher_redemptions.voucher_id', '=', 'voucher_categories.voucher_id')
-                ->join('categories', 'voucher_categories.category_id', '=', 'categories.id')
-                ->where('voucher_redemptions.user_id', $user_id)
-                ->whereNull('voucher_redemptions.deleted_at')
-                ->select('categories.title', \Illuminate\Support\Facades\DB::raw('count(*) as count'))
-                ->groupBy('categories.id', 'categories.title')
-                ->orderBy('count', 'desc')
+            // Plan Data from UserSubscription
+            $activeSub = \App\Models\UserSubscription::with('plan')
+                ->where('user_id', $user_id)
+                ->whereIn('status', ['active', 'trialing'])
+                ->latest()
                 ->first();
 
-            $data['total_redemptions'] = (string)$total_redemptions;
-            $data['total_savings'] = $currency . number_format($total_savings, 2);
-            $data['total_savings_value'] = (string)$total_savings;
-            $data['top_category_name'] = $top_category->title ?? "None";
+            $data['has_active_plan'] = '0';
+            $data['is_in_free_trial'] = '0';
+            $data['plan_end_date'] = '';
+            $data['trial_end_date'] = '';
+            $data['membership_plan_title'] = "Free Plan";
+            $data['membership_plan_price'] = "0.00";
+            $days_remaining = 0;
+            
+            if ($activeSub) {
+                $data['has_active_plan'] = '1';
+                $data['membership_plan_title'] = $activeSub->plan->title ?? 'Unknown Plan';
+                $data['membership_plan_price'] = $activeSub->plan->monthly_price ?? '0.00';
+                
+                if ($activeSub->status === 'trialing') {
+                    $data['is_in_free_trial'] = '1';
+                    $data['trial_end_date'] = $activeSub->trial_ends_at ? date('Y-m-d H:i:s', strtotime($activeSub->trial_ends_at)) : '';
+                }
+                
+                $data['plan_end_date'] = $activeSub->current_period_end ? date('Y-m-d H:i:s', strtotime($activeSub->current_period_end)) : '';
+                
+                // Days remaining calculation
+                $endDate = $activeSub->status === 'trialing' && $activeSub->trial_ends_at ? $activeSub->trial_ends_at : $activeSub->current_period_end;
+                
+                if ($endDate) {
+                    $now = time();
+                    $expiry = strtotime($endDate);
+                    $diff = $expiry - $now;
+                    $days_remaining = max(0, ceil($diff / (60 * 60 * 24)));
+                }
+            }
+            
+            $data['days_remaining'] = (string)$days_remaining;
+            $data['days_remaining_text'] = $days_remaining . ' days';
+            
+            // Member since
+            $data['member_since'] = $user->created_at ? date('d M Y', strtotime($user->created_at)) : '';
             $data['member_since_text'] = $user->created_at ? $user->created_at->format('F Y') : 'N/A';
 
             return convert_all_elements_to_string($data, true);

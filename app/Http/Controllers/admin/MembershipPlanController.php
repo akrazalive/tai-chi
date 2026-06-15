@@ -28,6 +28,13 @@ class MembershipPlanController extends Controller
         $no_of_days = '';
         $trial_days = '';
         $icon_image_url = '';
+        
+        $discount_badge_text = '';
+        $monthly_price = '';
+        $offer_end_date = '';
+        $is_newcomer_gift = 0;
+        $gift_banner_text = '';
+        
         $status = 1;
         $selected_categories = [];
 
@@ -42,6 +49,13 @@ class MembershipPlanController extends Controller
                 $no_of_days = $plan->no_of_days;
                 $trial_days = $plan->trial_days;
                 $icon_image_url = $plan->icon_image_url;
+                
+                $discount_badge_text = $plan->discount_badge_text;
+                $monthly_price = $plan->monthly_price;
+                $offer_end_date = $plan->offer_end_date ? \Carbon\Carbon::parse($plan->offer_end_date)->format('Y-m-d\TH:i') : '';
+                $is_newcomer_gift = $plan->is_newcomer_gift;
+                $gift_banner_text = $plan->gift_banner_text;
+                
                 $status = $plan->status;
                 $selected_categories = $plan->categories->pluck('id')->toArray();
             }
@@ -49,7 +63,7 @@ class MembershipPlanController extends Controller
 
         $categories = Category::where('status', 1)->get();
 
-        return view('admin.membership_plans.form', compact('page_heading', 'id', 'title', 'subtitle', 'description', 'price', 'no_of_days', 'trial_days', 'icon_image_url', 'status', 'categories', 'selected_categories'));
+        return view('admin.membership_plans.form', compact('page_heading', 'id', 'title', 'subtitle', 'description', 'price', 'no_of_days', 'trial_days', 'icon_image_url', 'discount_badge_text', 'monthly_price', 'offer_end_date', 'is_newcomer_gift', 'gift_banner_text', 'status', 'categories', 'selected_categories'));
     }
 
     public function store(Request $request)
@@ -61,6 +75,11 @@ class MembershipPlanController extends Controller
             'price' => 'required|numeric',
             'no_of_days' => 'required|integer',
             'trial_days' => 'nullable|integer|min:0',
+            'discount_badge_text' => 'nullable|string|max:100',
+            'monthly_price' => 'nullable|numeric',
+            'offer_end_date' => 'nullable|date',
+            'is_newcomer_gift' => 'nullable|in:0,1',
+            'gift_banner_text' => 'nullable|string|max:255',
             'status' => 'required|in:0,1',
             'categories' => 'nullable|array',
             'icon_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
@@ -99,6 +118,13 @@ class MembershipPlanController extends Controller
             $plan->price = $request->price;
             $plan->no_of_days = $request->no_of_days;
             $plan->trial_days = $request->trial_days;
+            
+            $plan->discount_badge_text = $request->discount_badge_text;
+            $plan->monthly_price = $request->monthly_price;
+            $plan->offer_end_date = $request->offer_end_date;
+            $plan->is_newcomer_gift = $request->is_newcomer_gift ?? 0;
+            $plan->gift_banner_text = $request->gift_banner_text;
+            
             $plan->status = $request->status;
 
             if ($request->hasFile('icon_image')) {
@@ -115,6 +141,85 @@ class MembershipPlanController extends Controller
             } else {
                 $plan->categories()->detach();
             }
+
+            // --- STRIPE SYNC LOGIC ---
+            \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+            
+            // 1. Manage Product
+            if (empty($plan->stripe_product_id)) {
+                $product = \Stripe\Product::create([
+                    'name' => $plan->title,
+                    'description' => $plan->subtitle ?? $plan->title,
+                ]);
+                $plan->stripe_product_id = $product->id;
+            } else if ($plan->wasChanged(['title', 'subtitle'])) {
+                try {
+                    \Stripe\Product::update($plan->stripe_product_id, [
+                        'name' => $plan->title,
+                        'description' => $plan->subtitle ?? $plan->title,
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error("Stripe Product Update Error: " . $e->getMessage());
+                }
+            }
+
+            // 2. Manage Price
+            $priceChanged = false;
+            $oldPriceId = $plan->getOriginal('stripe_price_id');
+
+            if (empty($plan->stripe_price_id) || $plan->wasChanged(['price', 'no_of_days'])) {
+                $interval = 'day';
+                $interval_count = $plan->no_of_days;
+                if ($plan->no_of_days == 365) { $interval = 'year'; $interval_count = 1; }
+                else if ($plan->no_of_days == 30) { $interval = 'month'; $interval_count = 1; }
+                else if ($plan->no_of_days == 7) { $interval = 'week'; $interval_count = 1; }
+
+                try {
+                    $price = \Stripe\Price::create([
+                        'product' => $plan->stripe_product_id,
+                        'unit_amount' => (int)($plan->price * 100),
+                        'currency' => strtolower(config('global.default_currency_code', 'AED')),
+                        'recurring' => [
+                            'interval' => $interval,
+                            'interval_count' => $interval_count,
+                        ],
+                    ]);
+                    $oldPriceId = $plan->stripe_price_id;
+                    $plan->stripe_price_id = $price->id;
+                    $priceChanged = true;
+                    // We must save again since we updated the price_id and product_id
+                    $plan->saveQuietly();
+                } catch (\Exception $e) {
+                    \Log::error("Stripe Price Create Error: " . $e->getMessage());
+                }
+            }
+
+            // 3. Apply Update Strategy
+            if ($priceChanged && !empty($oldPriceId)) {
+                $strategy = \App\Models\Settings::value('stripe_price_update_strategy') ?? 'grandfather';
+                if ($strategy === 'update_all') {
+                    $subs = \App\Models\UserSubscription::where('membership_plan_id', $plan->id)
+                                ->whereIn('status', ['active', 'trialing'])
+                                ->get();
+                    foreach($subs as $sub) {
+                        try {
+                            $stripeSub = \Stripe\Subscription::retrieve($sub->stripe_subscription_id);
+                            \Stripe\Subscription::update($sub->stripe_subscription_id, [
+                                'items' => [
+                                    [
+                                        'id' => $stripeSub->items->data[0]->id,
+                                        'price' => $plan->stripe_price_id,
+                                    ],
+                                ],
+                                'proration_behavior' => 'none', // Apply at next billing cycle
+                            ]);
+                        } catch (\Exception $e) {
+                            \Log::error("Stripe Bulk Update Error: " . $e->getMessage());
+                        }
+                    }
+                }
+            }
+            // --- END STRIPE LOGIC ---
 
             DB::commit();
 

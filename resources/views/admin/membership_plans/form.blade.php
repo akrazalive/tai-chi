@@ -52,7 +52,45 @@
                             </div>
                         </div>
 
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="discount_badge_text">Discount Badge Text</label>
+                                <input type="text" class="form-control" id="discount_badge_text" name="discount_badge_text"
+                                    placeholder="e.g. SAVE 83%" value="{{ $discount_badge_text }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="monthly_price">Monthly Price Breakdown ({{ config('global.default_currency_code') }})</label>
+                                <input type="number" step="0.01" class="form-control" id="monthly_price" name="monthly_price"
+                                    placeholder="Calculated monthly equivalent" value="{{ $monthly_price }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6 d-none">
+                            <div class="mb-3">
+                                <label class="form-label" for="offer_end_date">Offer Countdown End Date</label>
+                                <input type="datetime-local" class="form-control" id="offer_end_date" name="offer_end_date"
+                                    value="{{ $offer_end_date }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="is_newcomer_gift">Is Newcomer Gift Banner?</label>
+                                <select name="is_newcomer_gift" class="form-select" id="is_newcomer_gift">
+                                    <option value="0" @if($is_newcomer_gift == 0) selected @endif>No</option>
+                                    <option value="1" @if($is_newcomer_gift == 1) selected @endif>Yes</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="col-xl-12">
+                            <div class="mb-3">
+                                <label class="form-label" for="gift_banner_text">Gift Banner Text</label>
+                                <input type="text" class="form-control" id="gift_banner_text" name="gift_banner_text"
+                                    placeholder="e.g. Only AED 3,999.00/Year" value="{{ $gift_banner_text }}">
+                            </div>
+                        </div>
+
+                        <div class="col-xl-12 d-none">
                              <div class="mb-3">
                                 <label class="form-label" for="categories">Categories</label>
                                 <select class="form-control" name="categories[]" id="categories" multiple="multiple">
