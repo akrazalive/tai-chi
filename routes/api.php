@@ -140,6 +140,13 @@ Route::
 
             // Protected User Routes (Token passed in body as access_token)
             Route::post('/profile/view', 'UserController@viewProfile')->name('profile.view');
+
+            // 30-Day Personalized Plan
+            Route::post('/my-plan/overview',   'PlanController@overview')->name('plan.overview');
+            Route::post('/my-plan/day',         'PlanController@day')->name('plan.day');
+            Route::post('/my-plan/complete',    'PlanController@complete')->name('plan.complete');
+            Route::post('/my-plan/progress',    'PlanController@progress')->name('plan.progress');
+            Route::post('/my-plan/regenerate',  'PlanController@regenerate')->name('plan.regenerate');
         });
 
         Route::namespace('App\Http\Controllers\api\v2')->prefix('v2')->name('api.v2.webhooks.')->group(function () {

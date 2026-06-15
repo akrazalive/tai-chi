@@ -189,6 +189,54 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label" for="phase">Progression Phase <span class="text-danger">*</span></label>
+                        <select class="form-select" id="phase" name="phase">
+                            <option value="">-- Not Set --</option>
+                            <option value="phase_1" {{ ($workout->phase ?? '') == 'phase_1' ? 'selected' : '' }}>Phase 1: Foundation (Days 1–10)</option>
+                            <option value="phase_2" {{ ($workout->phase ?? '') == 'phase_2' ? 'selected' : '' }}>Phase 2: Building (Days 11–20)</option>
+                            <option value="phase_3" {{ ($workout->phase ?? '') == 'phase_3' ? 'selected' : '' }}>Phase 3: Flow (Days 21–30)</option>
+                        </select>
+                        <small class="text-muted">Used for 30-day plan assignment.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="intensity">Intensity Level</label>
+                        <select class="form-select" id="intensity" name="intensity">
+                            <option value="">-- Not Set --</option>
+                            <option value="low" {{ ($workout->intensity ?? '') == 'low' ? 'selected' : '' }}>Low (Gentle)</option>
+                            <option value="moderate" {{ ($workout->intensity ?? '') == 'moderate' ? 'selected' : '' }}>Moderate</option>
+                            <option value="high" {{ ($workout->intensity ?? '') == 'high' ? 'selected' : '' }}>High (Intense)</option>
+                        </select>
+                    </div>
+
+                    {{-- Tags: Goals --}}
+                    @php
+                        $allTags = \App\Models\WorkoutTag::where('status', 1)->orderBy('category')->orderBy('sort_order')->get()->groupBy('category');
+                        $selectedTagIds = $workout ? $workout->tags->pluck('id')->toArray() : [];
+                        $categoryLabels = ['goal' => '🎯 Goals', 'health_condition' => '💊 Health Conditions', 'focus_area' => '🎯 Focus Areas'];
+                    @endphp
+
+                    @foreach(['goal', 'health_condition', 'focus_area'] as $cat)
+                        @if(!empty($allTags[$cat]))
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">{{ $categoryLabels[$cat] ?? ucfirst($cat) }}</label>
+                                <div class="border rounded p-2">
+                                    @foreach($allTags[$cat] as $tag)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="tag_ids[]"
+                                                value="{{ $tag->id }}" id="tag_{{ $tag->id }}"
+                                                {{ in_array($tag->id, $selectedTagIds) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="tag_{{ $tag->id }}">
+                                                {{ $tag->name }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
+
+                    <div class="mb-3">
                         <label class="form-label" for="status">Status</label>
                         <select class="form-select" id="status2" name="status">
                             <option value="1" {{ $status == 1 ? 'selected' : '' }}>Active</option>

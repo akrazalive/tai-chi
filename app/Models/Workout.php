@@ -18,6 +18,8 @@ class Workout extends Model
         'duration_seconds',
         'calories_burn_estimate',
         'difficulty_level',
+        'phase',
+        'intensity',
         'thumbnail_image',
         'video_url',
         'is_premium',
@@ -40,5 +42,15 @@ class Workout extends Model
     public function exercises()
     {
         return $this->hasMany(Exercise::class)->orderBy('sort_order');
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(WorkoutTag::class, 'workout_tag_pivot', 'workout_id', 'workout_tag_id');
+    }
+
+    public function getTagsByCategory(string $category)
+    {
+        return $this->tags->where('category', $category)->pluck('value')->toArray();
     }
 }

@@ -104,6 +104,8 @@ class WorkoutController extends Controller
             $workout->duration_seconds = $request->duration_seconds ?? 0;
             $workout->calories_burn_estimate = $request->calories_burn_estimate ?? 0;
             $workout->is_premium = $request->is_premium ?? 0;
+            $workout->phase = $request->phase ?: null;
+            $workout->intensity = $request->intensity ?: null;
             $workout->status = $request->status;
 
             if ($request->hasFile('thumbnail_image')) {
@@ -121,6 +123,10 @@ class WorkoutController extends Controller
             }
 
             $workout->save();
+
+            // Sync tags
+            $tagIds = $request->input('tag_ids', []);
+            $workout->tags()->sync($tagIds);
 
             // Handle Exercises within Groups
             $existingExerciseIds = [];

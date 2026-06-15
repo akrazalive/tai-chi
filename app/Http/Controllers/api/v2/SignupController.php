@@ -314,16 +314,16 @@ class SignupController extends Controller
 
             for ($i = 0; $i <= 4; $i++) {
                 if ($i == 0) {
-                    $traj_without[] = $current_without;
-                    $traj_with[] = $current_with;
+                    $traj_without[] = (float) number_format($current_without, 1, '.', '');
+                    $traj_with[] = (float) number_format($current_with, 1, '.', '');
                 } else {
                     // Worsens or stays erratic
-                    $current_without = round($current_without + (rand(-2, 4) / 10), 1); 
-                    $traj_without[] = $current_without;
+                    $current_without = $current_without + (rand(-2, 4) / 10); 
+                    $traj_without[] = (float) number_format($current_without, 1, '.', '');
                     
                     // Smoothly improves
-                    $current_with = round($base_bio_age - ($step_with * $i), 1);
-                    $traj_with[] = $current_with;
+                    $current_with = $base_bio_age - ($step_with * $i);
+                    $traj_with[] = (float) number_format($current_with, 1, '.', '');
                 }
             }
 
@@ -501,12 +501,14 @@ class SignupController extends Controller
             // Firebase Node Update
             exec("php " . base_path() . "/artisan update:firebase_node " . $user->id . " > /dev/null 2>&1 & ");
 
+            // Generate personalized 30-day plan asynchronously
+            exec("php " . base_path() . "/artisan plan:generate " . $user->id . " > /dev/null 2>&1 & ");
+
             $status = "1";
             $message = "Signup completed successfully.";
             $o_data['token'] = $token;
             // Decode the email to send to frontend instead of encrypted format
-            $userData = $user->toArray();
-            $userData['email'] = $tempUser->email;
+            $userData = User::get_user_profile_data($user->id);
             $o_data['user'] = $userData;
 
         } catch (\Exception $e) {
