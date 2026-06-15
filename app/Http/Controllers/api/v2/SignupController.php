@@ -406,6 +406,10 @@ class SignupController extends Controller
             $user->email = EncryptionHelper::encrypt($tempUser->email);
             $user->password = $tempUser->password; 
             
+            // Set Role and Status
+            $user->role = 3;
+            $user->status = 1;
+            
             // Device and Location Info (from Request)
             $user->device_type = $request->device_type;
             $user->device_model = $request->device_model;
