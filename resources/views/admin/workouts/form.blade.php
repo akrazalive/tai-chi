@@ -209,32 +209,96 @@
                         </select>
                     </div>
 
-                    {{-- Tags: Goals --}}
+                    {{-- Dynamic Master Data Tags --}}
                     @php
-                        $allTags = \App\Models\WorkoutTag::where('status', 1)->orderBy('category')->orderBy('sort_order')->get()->groupBy('category');
+                        $mainGoals = \App\Models\MainGoal::where('status', 1)->orderBy('sort_order')->get();
+                        $selectedMainGoalIds = $workout ? $workout->main_goals->pluck('id')->toArray() : [];
+
+                        $botheringIssues = \App\Models\BotheringIssue::where('status', 1)->orderBy('sort_order')->get();
+                        $selectedIssueIds = $workout ? $workout->bothering_issues->pluck('id')->toArray() : [];
+
+                        $specialOccasions = \App\Models\SpecialOccasion::where('status', 1)->orderBy('sort_order')->get();
+                        $selectedOccasionIds = $workout ? $workout->special_occasions->pluck('id')->toArray() : [];
+
+                        $focusTags = \App\Models\WorkoutTag::where('status', 1)->where('category', 'focus_area')->orderBy('sort_order')->get();
                         $selectedTagIds = $workout ? $workout->tags->pluck('id')->toArray() : [];
-                        $categoryLabels = ['goal' => '🎯 Goals', 'health_condition' => '💊 Health Conditions', 'focus_area' => '🎯 Focus Areas'];
                     @endphp
 
-                    @foreach(['goal', 'health_condition', 'focus_area'] as $cat)
-                        @if(!empty($allTags[$cat]))
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">{{ $categoryLabels[$cat] ?? ucfirst($cat) }}</label>
-                                <div class="border rounded p-2">
-                                    @foreach($allTags[$cat] as $tag)
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="tag_ids[]"
-                                                value="{{ $tag->id }}" id="tag_{{ $tag->id }}"
-                                                {{ in_array($tag->id, $selectedTagIds) ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="tag_{{ $tag->id }}">
-                                                {{ $tag->name }}
-                                            </label>
-                                        </div>
-                                    @endforeach
+                    {{-- Main Goals --}}
+                    @if($mainGoals->count() > 0)
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">🎯 Main Goals</label>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                            @foreach($mainGoals as $goal)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="main_goal_ids[]"
+                                        value="{{ $goal->id }}" id="goal_{{ $goal->id }}"
+                                        {{ in_array($goal->id, $selectedMainGoalIds) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="goal_{{ $goal->id }}">
+                                        {{ $goal->title }}
+                                    </label>
                                 </div>
-                            </div>
-                        @endif
-                    @endforeach
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- Bothering Issues (Health Conditions) --}}
+                    @if($botheringIssues->count() > 0)
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">💊 Health Conditions / Issues</label>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                            @foreach($botheringIssues as $issue)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="bothering_issue_ids[]"
+                                        value="{{ $issue->id }}" id="issue_{{ $issue->id }}"
+                                        {{ in_array($issue->id, $selectedIssueIds) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="issue_{{ $issue->id }}">
+                                        {{ $issue->title }}
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- Special Occasions --}}
+                    @if($specialOccasions->count() > 0)
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">🎉 Special Occasions</label>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                            @foreach($specialOccasions as $occasion)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="special_occasion_ids[]"
+                                        value="{{ $occasion->id }}" id="occasion_{{ $occasion->id }}"
+                                        {{ in_array($occasion->id, $selectedOccasionIds) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="occasion_{{ $occasion->id }}">
+                                        {{ $occasion->title }}
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- Focus Areas (Legacy Tags) --}}
+                    @if($focusTags->count() > 0)
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">🎯 Focus Areas</label>
+                        <div class="border rounded p-2" style="max-height: 200px; overflow-y: auto;">
+                            @foreach($focusTags as $tag)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="tag_ids[]"
+                                        value="{{ $tag->id }}" id="tag_{{ $tag->id }}"
+                                        {{ in_array($tag->id, $selectedTagIds) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="tag_{{ $tag->id }}">
+                                        {{ $tag->name }}
+                                    </label>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
 
                     <div class="mb-3">
                         <label class="form-label" for="status">Status</label>

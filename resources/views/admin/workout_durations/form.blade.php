@@ -21,6 +21,15 @@
 
                         <div class="col-xl-6">
                             <div class="mb-3">
+                                <label class="form-label" for="duration_mins">Duration (Minutes) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="duration_mins" name="duration_mins"
+                                    placeholder="Enter duration in minutes (e.g. 30)" required value="{{ $duration_mins }}">
+                                <small class="text-muted">Used dynamically by the recommendation engine.</small>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-6">
+                            <div class="mb-3">
                                 <label class="form-label" for="sort_order">Sort Order <span class="text-danger">*</span></label>
                                 <input type="number" class="form-control" id="sort_order" name="sort_order"
                                     placeholder="Enter sort order" required value="{{ $sort_order }}">
@@ -62,6 +71,7 @@
         $("#dataForm").validate({
             rules: {
                 title: { required: true, maxlength: 255 },
+                duration_mins: { required: true, digits: true },
                 sort_order: { required: true, digits: true },
                 status: { required: true }
             },

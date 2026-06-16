@@ -20,6 +20,7 @@ class WorkoutDurationController extends Controller
     {
         $page_heading = "Create Workout Duration";
         $title = '';
+        $duration_mins = 0;
         $sort_order = 0;
         $status = 1;
 
@@ -28,12 +29,13 @@ class WorkoutDurationController extends Controller
             $item = WorkoutDuration::find($id);
             if ($item) {
                 $title = $item->title;
+                $duration_mins = $item->duration_mins;
                 $sort_order = $item->sort_order;
                 $status = $item->status;
             }
         }
 
-        return view('admin.workout_durations.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.workout_durations.form', compact('page_heading', 'id', 'title', 'duration_mins', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
@@ -42,6 +44,7 @@ class WorkoutDurationController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'duration_mins' => 'required|integer|min:0',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
         ];
@@ -63,6 +66,7 @@ class WorkoutDurationController extends Controller
             }
 
             $item->title = $request->title;
+            $item->duration_mins = $request->duration_mins;
             $item->sort_order = $request->sort_order;
             $item->status = $request->status;
 

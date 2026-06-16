@@ -53,4 +53,19 @@ class Workout extends Model
     {
         return $this->tags->where('category', $category)->pluck('value')->toArray();
     }
+
+    public function main_goals()
+    {
+        return $this->belongsToMany(MainGoal::class, 'workout_main_goals', 'workout_id', 'main_goal_id');
+    }
+
+    public function bothering_issues()
+    {
+        return $this->belongsToMany(BotheringIssue::class, 'workout_bothering_issues', 'workout_id', 'bothering_issue_id');
+    }
+
+    public function special_occasions()
+    {
+        return $this->belongsToMany(SpecialOccasion::class, 'workout_special_occasions', 'workout_id', 'special_occasion_id');
+    }
 }

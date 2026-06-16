@@ -162,7 +162,7 @@ class WorkoutRecommendationEngine
     {
         $workouts = Workout::where('status', 1)
             ->where('phase', $phase)
-            ->with('tags')
+            ->with(['main_goals', 'bothering_issues', 'special_occasions', 'tags'])
             ->get();
 
         $scored = [];
@@ -186,14 +186,9 @@ class WorkoutRecommendationEngine
         $score = 0;
 
         // --- 1. Goal Match (max 40 pts) ---
-        $goalTags = $workout->getTagsByCategory('goal');
-        $userGoals = $this->profile['goal_values'];
-        foreach ($userGoals as $userGoal) {
-            if (in_array($userGoal, $goalTags)) {
-                $score += 10;
-            }
-        }
-        $score = min($score, 40); // cap
+        $workoutGoalIds = $workout->main_goals->pluck('id')->toArray();
+        $goalMatches = count(array_intersect($this->profile['goal_ids'], $workoutGoalIds));
+        $score += min($goalMatches * 10, 40); // cap at 40
 
         // --- 2. Difficulty Match (max 25 pts) ---
         $intensityTag = $workout->intensity; // 'low' | 'moderate' | 'high'
@@ -208,28 +203,24 @@ class WorkoutRecommendationEngine
         }
 
         // --- 3. Health Condition Match (max 20 pts) ---
-        $healthTags = $workout->getTagsByCategory('health_condition');
-        $userConditions = $this->profile['health_conditions'];
-        foreach ($userConditions as $condition) {
-            if (in_array($condition, $healthTags)) {
-                $score += 10;
-            }
-        }
-        $score = min($score, $score); // no separate cap — health adds on top
+        $workoutConditionIds = $workout->bothering_issues->pluck('id')->toArray();
+        $healthMatches = count(array_intersect($this->profile['health_condition_ids'], $workoutConditionIds));
+        $score += ($healthMatches * 10);
 
         // --- 4. Duration Match (max 10 pts) ---
-        $workoutDurationSeconds = $workout->duration_seconds ?: ($workout->duration_mins * 60);
-        $preferredSeconds = $this->profile['preferred_duration_seconds'];
-        if ($preferredSeconds > 0) {
-            $diff = abs($workoutDurationSeconds - $preferredSeconds);
-            if ($diff <= 120)       $score += 10; // within 2 minutes
-            elseif ($diff <= 300)   $score += 5;  // within 5 minutes
+        $workoutDurationMins = $workout->duration_mins ?: floor($workout->duration_seconds / 60);
+        $preferredMins = $this->profile['preferred_duration_mins'];
+        if ($preferredMins > 0) {
+            $diff = abs($workoutDurationMins - $preferredMins);
+            if ($diff <= 2)       $score += 10; // within 2 minutes
+            elseif ($diff <= 5)   $score += 5;  // within 5 minutes
         }
 
         // --- 5. Special Occasion Boost (max 5 pts) ---
         if ($this->profile['has_special_occasion']) {
-            $goalTags = $workout->getTagsByCategory('goal');
-            if (in_array('event_prep', $goalTags)) {
+            $workoutOccasionIds = $workout->special_occasions->pluck('id')->toArray();
+            $occasionMatches = count(array_intersect($this->profile['special_occasion_ids'], $workoutOccasionIds));
+            if ($occasionMatches > 0) {
                 $score += 5;
             }
         }
@@ -244,36 +235,37 @@ class WorkoutRecommendationEngine
     {
         $user = $this->user;
 
-        // User's main goals → map to tag values
-        $goalValues = $user->main_goals->map(function ($goal) {
-            return strtolower(str_replace([' ', '-', '&'], '_', $goal->title));
-        })->toArray();
+        // User's main goals
+        $goalIds = $user->main_goals->pluck('id')->toArray();
 
-        // User's health conditions from bothering_issues → map to tag values
-        $healthConditions = $user->bothering_issues->map(function ($issue) {
-            return strtolower(str_replace([' ', '-', '&'], '_', $issue->title));
-        })->toArray();
+        // User's health conditions from bothering_issues
+        $healthConditionIds = $user->bothering_issues->pluck('id')->toArray();
 
         // Derive preferred intensity from familiarity + training frequency
         $preferredIntensity = $this->derivePreferredIntensity();
 
-        // Derive preferred duration in seconds from WorkoutDuration record
-        $preferredDurationSeconds = 0;
+        // Derive preferred duration in minutes from WorkoutDuration record
+        $preferredDurationMins = 0;
         if ($user->workoutDuration) {
-            // WorkoutDuration title is like "10 Mins", "20 Mins" etc.
-            preg_match('/(\d+)/', $user->workoutDuration->title ?? '', $matches);
-            $preferredDurationSeconds = isset($matches[1]) ? (int)$matches[1] * 60 : 0;
+            $preferredDurationMins = $user->workoutDuration->duration_mins ?? 0;
+            // Fallback to parse title if duration_mins is empty
+            if ($preferredDurationMins == 0) {
+                preg_match('/(\d+)/', $user->workoutDuration->title ?? '', $matches);
+                $preferredDurationMins = isset($matches[1]) ? (int)$matches[1] : 0;
+            }
         }
 
         // Special occasions
-        $hasSpecialOccasion = $user->special_occasions->isNotEmpty();
+        $specialOccasionIds = $user->special_occasions->pluck('id')->toArray();
+        $hasSpecialOccasion = !empty($specialOccasionIds);
 
         return [
-            'goal_values'                => $goalValues,
-            'health_conditions'          => $healthConditions,
+            'goal_ids'                   => $goalIds,
+            'health_condition_ids'       => $healthConditionIds,
             'preferred_intensity'        => $preferredIntensity,
-            'preferred_duration_seconds' => $preferredDurationSeconds,
+            'preferred_duration_mins'    => $preferredDurationMins,
             'has_special_occasion'       => $hasSpecialOccasion,
+            'special_occasion_ids'       => $specialOccasionIds,
         ];
     }
 

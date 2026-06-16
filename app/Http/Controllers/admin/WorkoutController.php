@@ -124,9 +124,11 @@ class WorkoutController extends Controller
 
             $workout->save();
 
-            // Sync tags
-            $tagIds = $request->input('tag_ids', []);
-            $workout->tags()->sync($tagIds);
+            // Sync tags & master data
+            $workout->tags()->sync($request->input('tag_ids', []));
+            $workout->main_goals()->sync($request->input('main_goal_ids', []));
+            $workout->bothering_issues()->sync($request->input('bothering_issue_ids', []));
+            $workout->special_occasions()->sync($request->input('special_occasion_ids', []));
 
             // Handle Exercises within Groups
             $existingExerciseIds = [];

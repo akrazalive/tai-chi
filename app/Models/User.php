@@ -176,7 +176,8 @@ class User extends Authenticatable
         $user = User::with([
             'bodyType', 'bestShape', 'weightChange', 'taiChiFamiliarity', 
             'workoutPreference', 'trainingFrequency', 'workoutDuration', 
-            'waterIntake', 'energyLevel', 'sleepHour', 'specialOccasion'
+            'waterIntake', 'energyLevel', 'sleepHour', 'specialOccasion',
+            'bothering_issues', 'main_goals', 'special_occasions'
         ])->find($user_id);
 
         if ($user) {
