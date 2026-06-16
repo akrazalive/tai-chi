@@ -63,6 +63,9 @@ class User extends Authenticatable
         'target_weight',
         'height',
         'stripe_customer_id',
+        'is_reminder_enabled',
+        'reminder_time',
+        'reminder_days',
     ];
 
     public function membershipPlan()
@@ -105,6 +108,7 @@ class User extends Authenticatable
     public function bothering_issues() { return $this->belongsToMany(BotheringIssue::class, 'user_bothering_issues'); }
     public function main_goals() { return $this->belongsToMany(MainGoal::class, 'user_main_goals'); }
     public function special_occasions() { return $this->belongsToMany(SpecialOccasion::class, 'user_special_occasions'); }
+    public function favorite_workouts() { return $this->belongsToMany(Workout::class, 'user_favorite_workouts')->withTimestamps(); }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -169,6 +173,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_reminder_enabled' => 'boolean',
+            'reminder_days' => 'array',
         ];
     }
     public static function get_user_profile_data($user_id)

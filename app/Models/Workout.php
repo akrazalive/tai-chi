@@ -68,4 +68,9 @@ class Workout extends Model
     {
         return $this->belongsToMany(SpecialOccasion::class, 'workout_special_occasions', 'workout_id', 'special_occasion_id');
     }
+
+    public function usersWhoFavorited()
+    {
+        return $this->belongsToMany(User::class, 'user_favorite_workouts', 'workout_id', 'user_id')->withTimestamps();
+    }
 }

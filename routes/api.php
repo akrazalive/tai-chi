@@ -137,9 +137,12 @@ Route::
             // Workouts
             Route::post('/workouts/list', 'WorkoutController@list')->name('workouts.list');
             Route::post('/workouts/details', 'WorkoutController@details')->name('workouts.details');
+            Route::post('/workouts/toggle-favorite', 'WorkoutController@toggleFavorite')->name('workouts.toggle_favorite');
+            Route::post('/workouts/favorite-list', 'WorkoutController@favoriteList')->name('workouts.favorite_list');
 
             // Protected User Routes (Token passed in body as access_token)
             Route::post('/profile/view', 'UserController@viewProfile')->name('profile.view');
+            Route::post('/profile/set-workout-reminder', 'UserController@setWorkoutReminder')->name('profile.set_workout_reminder');
 
             // 30-Day Personalized Plan
             Route::post('/my-plan/overview',   'PlanController@overview')->name('plan.overview');

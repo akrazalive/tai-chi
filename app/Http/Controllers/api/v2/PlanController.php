@@ -61,15 +61,32 @@ class PlanController extends Controller
                                 'workout_title'    => $isRestDay ? 'Rest Day' : ($workout->title ?? ''),
                                 'thumbnail_url'    => $thumbUrl,
                                 'duration_display' => $durationDisplay,
+                                'calories_burn_estimate' => $workout->calories_burn_estimate ?? 0,
                                 'difficulty_level' => $workout->difficulty_level ?? '',
                                 'phase'            => $workout->phase ?? '',
                                 'daily_note'       => $plan->daily_note ?? '',
                             ];
                         });
 
+                        // Group into 3 stages (Days 1-10, 11-20, 21-30)
+                        $stages = [
+                            [
+                                'stage_title' => 'Stage 1: Start Easily',
+                                'days' => $days->whereBetween('day_number', [1, 10])->values()
+                            ],
+                            [
+                                'stage_title' => 'Stage 2: Improve Balance',
+                                'days' => $days->whereBetween('day_number', [11, 20])->values()
+                            ],
+                            [
+                                'stage_title' => 'Stage 3: Build Strength',
+                                'days' => $days->whereBetween('day_number', [21, 30])->values()
+                            ]
+                        ];
+
                         $completed = $plans->where('status', 'completed')->count();
 
-                        $o_data['days'] = $days;
+                        $o_data['stages'] = $stages;
                         $o_data['summary'] = [
                             'total_days'      => 30,
                             'completed_days'  => $completed,
