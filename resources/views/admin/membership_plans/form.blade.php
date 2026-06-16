@@ -219,6 +219,9 @@
                 $('#description').val(descriptionContent);
 
                 let formData = new FormData(form);
+                let $btn = $('#submitButton');
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting...');
+
                 $.ajax({
                     url: "{{ route('admin.membership_plans.store') }}",
                     type: "POST",
@@ -230,10 +233,12 @@
                         if (response.status == "success") {
                             Swal.fire({ text: response.message, iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/tick.svg" class="img-fluid">', confirmButtonText: "OK" }).then((result) => { if (result.isConfirmed) { window.location.href = "{{ route('admin.membership_plans') }}"; } });
                         } else {
+                            $btn.prop('disabled', false).html('Submit');
                             Swal.fire({ text: response.message, iconHtml: '<img src="{{asset('/')}}admin_assets/assets/images/close.svg" class="img-fluid">', icon: "error" });
                         }
                     },
                     error: function (xhr) {
+                        $btn.prop('disabled', false).html('Submit');
                         if (xhr.status === 422) {
                             let errors = xhr.responseJSON.errors;
                             $.each(errors, function (key, errorMessages) {

@@ -118,8 +118,11 @@ $(document).ready(function(){
         submitHandler: function(form){
 
             let formData = new FormData(form);
-
-            $.ajax({
+                let $btn = $('#submitButton');
+                if($btn.length === 0) $btn = $('button[type="submit"]');
+                let originalText = $btn.html() || 'Submit';
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting...');
+                $.ajax({
                 url: "{{ route('admin.customers.store') }}",
                 type: "POST",
                 data: formData,
@@ -136,6 +139,7 @@ $(document).ready(function(){
                 },
 
                 error: function(xhr){
+                        $btn.prop('disabled', false).html(originalText);
                     if(xhr.status === 422){
                         let errors = xhr.responseJSON.errors;
                         $(".error").remove();

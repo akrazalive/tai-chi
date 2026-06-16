@@ -119,6 +119,10 @@
                 $('#description').val(descriptionContent);
 
                 let formData = new FormData(form);
+                let $btn = $('#submitButton');
+                if($btn.length === 0) $btn = $('button[type="submit"]');
+                let originalText = $btn.html() || 'Submit';
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting...');
                 $.ajax({
                     url: "{{ route('admin.cms_pages.store') }}",
                     type: "POST",
@@ -134,6 +138,7 @@
                         }
                     },
                     error: function (xhr) {
+                        $btn.prop('disabled', false).html(originalText);
                         if (xhr.status === 422) {
                             let errors = xhr.responseJSON.errors;
                             $.each(errors, function (key, errorMessages) { $("input[name=" + key + "], select[name=" + key + "]").after('<label class="error">' + errorMessages[0] + '</label>'); });

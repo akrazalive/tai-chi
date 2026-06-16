@@ -82,7 +82,11 @@
                 submitHandler: function (form) {
 
                     let formData = new FormData(form);
-                    $.ajax({
+                let $btn = $('#submitButton');
+                if($btn.length === 0) $btn = $('button[type="submit"]');
+                let originalText = $btn.html() || 'Submit';
+                $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Submitting...');
+                $.ajax({
                         url: "{{ route('admin.roles.store') }}", // Change to your route
                         type: "POST",
                         data: formData,
@@ -118,6 +122,7 @@
 
                         },
                         error: function (xhr) {
+                        $btn.prop('disabled', false).html(originalText);
                             if (xhr.status === 422) {
                                 let errors = xhr.responseJSON.errors;
                                 // Clear previous error messages
