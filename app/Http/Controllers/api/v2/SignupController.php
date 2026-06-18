@@ -50,15 +50,35 @@ class SignupController extends Controller
             // Create or update TempUser
             $tempToken = (string) Str::uuid();
             $usernamePrefix = explode('@', $email)[0];
-            $tempUser = TempUser::create([
-                'username' => $usernamePrefix,
-                'name' => $usernamePrefix,
-                'email' => $encryptedEmail, 
-                'password' => Hash::make($request->password),
-                'temp_token' => $tempToken,
-                'current_step' => 1,
-                'onboarding_data' => []
-            ]);
+
+            $tempUser = TempUser::where('email', $encryptedEmail)->first();
+
+            if ($tempUser) {
+                $tempUser->password = Hash::make($request->password);
+                $tempUser->temp_token = $tempToken;
+                $tempUser->current_step = 1;
+                $tempUser->onboarding_data = [];
+                $tempUser->save();
+            } else {
+                $username = $usernamePrefix;
+                $counter = 1;
+                
+                // Ensure unique username across users and temp_users
+                while (User::where('username', $username)->exists() || TempUser::where('username', $username)->exists()) {
+                    $username = $usernamePrefix . $counter;
+                    $counter++;
+                }
+
+                $tempUser = TempUser::create([
+                    'username' => $username,
+                    'name' => $usernamePrefix,
+                    'email' => $encryptedEmail, 
+                    'password' => Hash::make($request->password),
+                    'temp_token' => $tempToken,
+                    'current_step' => 1,
+                    'onboarding_data' => []
+                ]);
+            }
 
             $status = "1";
             $message = "Signup initiated successfully.";
