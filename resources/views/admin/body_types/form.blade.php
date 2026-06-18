@@ -26,6 +26,17 @@
                                     placeholder="Enter sort order" required value="{{ $sort_order }}">
                             </div>
                         </div>
+
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                                <select name="gender" class="form-select" id="gender" required>
+                                    <option value="1" @if($gender == 1) selected @endif>Male</option>
+                                    <option value="2" @if($gender == 2) selected @endif>Female</option>
+                                    <option value="3" @if($gender == 3) selected @endif>Others</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="d-flex justify-content-between mb-3 mt-4">
@@ -92,6 +103,7 @@
             rules: {
                 title: { required: true, maxlength: 255 },
                 sort_order: { required: true, digits: true },
+                gender: { required: true },
                 status: { required: true }
             },
             errorPlacement: function (error, element) { error.appendTo(element.parent()); },

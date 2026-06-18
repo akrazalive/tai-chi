@@ -11,6 +11,7 @@ class BodyType extends Model
 
     protected $fillable = [
         'title',
+        'gender',
         'image',
         'status',
         'sort_order',

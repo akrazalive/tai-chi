@@ -29,6 +29,7 @@ class MasterDataController extends Controller
         try {
             $perPage = $request->input('per_page', 10);
             $searchText = $request->input('search_text', '');
+            $gender = $request->input('gender', '');
 
             $query = BodyType::where('status', 1);
 
@@ -36,8 +37,12 @@ class MasterDataController extends Controller
                 $query->where('title', 'ilike', '%' . $searchText . '%');
             }
 
+            if (!empty($gender)) {
+                $query->where('gender', $gender);
+            }
+
             $bodyTypes = $query->orderBy('sort_order', 'asc')
-                ->paginate($perPage, ['id', 'title', 'image', 'status', 'sort_order']);
+                ->paginate($perPage, ['id', 'title', 'image', 'status', 'sort_order', 'gender']);
 
             $status = "1";
             $message = "Body types fetched successfully.";

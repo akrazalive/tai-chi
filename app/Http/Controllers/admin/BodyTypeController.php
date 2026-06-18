@@ -23,6 +23,7 @@ class BodyTypeController extends Controller
         $image_url = '';
         $sort_order = 0;
         $status = 1;
+        $gender = 3;
 
         if (!empty($id)) {
             $page_heading = "Edit Body Type";
@@ -31,11 +32,12 @@ class BodyTypeController extends Controller
                 $title = $body_type->title;
                 $sort_order = $body_type->sort_order;
                 $status = $body_type->status;
+                $gender = $body_type->gender;
                 $image_url = $body_type->image_url;
             }
         }
 
-        return view('admin.body_types.form', compact('page_heading', 'id', 'title', 'sort_order', 'status', 'image_url'));
+        return view('admin.body_types.form', compact('page_heading', 'id', 'title', 'sort_order', 'status', 'gender', 'image_url'));
     }
 
     public function store(Request $request)
@@ -46,6 +48,7 @@ class BodyTypeController extends Controller
             'title' => 'required|max:255',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
+            'gender' => 'required|in:1,2,3',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp',
         ];
 
@@ -68,6 +71,7 @@ class BodyTypeController extends Controller
             $body_type->title = $request->title;
             $body_type->sort_order = $request->sort_order;
             $body_type->status = $request->status;
+            $body_type->gender = $request->gender;
 
             if ($request->hasFile('image')) {
                 $file = $request->file('image');
