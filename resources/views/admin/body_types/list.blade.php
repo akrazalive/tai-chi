@@ -33,6 +33,7 @@
                                 <tr class="text-uppercase">
                                     <th>Sl No</th>
                                     <th>Title</th>
+                                    <th>Gender</th>
                                     <th>Sort Order</th>
                                     <th>Status</th>
                                     <th>Timestamps</th>
@@ -66,6 +67,7 @@
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
                 { data: 'title_info', name: 'title', className: 'text-start' },
+                { data: 'gender', name: 'gender', className: 'text-center' },
                 { data: 'sort_order', name: 'sort_order', className: 'text-center' },
                 { data: 'status', name: 'status', className: 'text-center', orderable: false },
                 { data: 'timestamps', name: 'created_at', searchable: false, className: 'text-start' },

@@ -118,6 +118,11 @@ class BodyTypeController extends Controller
             ->addColumn('sort_order', function ($row) {
                 return $row->sort_order;
             })
+            ->addColumn('gender', function ($row) {
+                if ($row->gender == 1) return 'Male';
+                if ($row->gender == 2) return 'Female';
+                return 'Others';
+            })
             ->addColumn('timestamps', function ($row) {
                 $ca = web_date_in_timezone($row->created_at, 'd M Y');
                 $ct = web_date_in_timezone($row->created_at, 'H:i');
