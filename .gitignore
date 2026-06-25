@@ -22,3 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 /public/socket/node_modules
+
+# Firebase credentials and sensitive API keys
+*firebase-adminsdk*.json
+/public/admin_assets/assets/js/pages/leaflet-map.init.js
