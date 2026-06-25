@@ -8,7 +8,9 @@ class PublicNotification extends Model
 {
     protected $fillable = [
         'title',
+        'title_fa',
         'description',
+        'description_fa',
         'type',
         'company_ids',
         'user_ids',

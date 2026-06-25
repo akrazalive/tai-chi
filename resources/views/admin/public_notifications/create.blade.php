@@ -18,12 +18,27 @@
                             </div>
                             <input type="hidden" name="type" value="general">
                         </div>
-                       
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title_fa" class="form-label">Title (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="title_fa" name="title_fa" placeholder="عنوان را به فارسی وارد کنید">
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="description_fa" class="form-label">Description (Persian)</label>
+                                <textarea class="form-control" dir="rtl" id="description_fa" name="description_fa" rows="4" style="font-family:'Tahoma','Arial',sans-serif;" placeholder="توضیحات را به فارسی وارد کنید"></textarea>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mb-3">

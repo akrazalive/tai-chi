@@ -107,14 +107,16 @@ class PublicNotificationController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'required|string|max:255',
+            'title'       => 'required|string|max:255',
+            'title_fa'    => 'nullable|string|max:255',
             'description' => 'required|string',
-            'type' => 'required|string|in:general,announcement,alert,urgent',
+            'description_fa' => 'nullable|string',
+            'type'        => 'required|string|in:general,announcement,alert,urgent',
             'company_ids' => 'nullable|array',
             'manager_ids' => 'nullable|array',
             'employee_ids' => 'nullable|array',
-            'staff_ids' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+            'staff_ids'   => 'nullable|array',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
 
         if ($validator->fails()) {
@@ -124,9 +126,11 @@ class PublicNotificationController extends Controller
         DB::beginTransaction();
         try {
             $notification = new PublicNotification();
-            $notification->title = $request->title;
+            $notification->title       = $request->title;
+            $notification->title_fa    = $request->title_fa;
             $notification->description = $request->description;
-            $notification->type = $request->type;
+            $notification->description_fa = $request->description_fa;
+            $notification->type        = $request->type;
             
             // Handle company IDs
             $companyIds = $request->company_ids ?? [];

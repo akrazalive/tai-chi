@@ -372,3 +372,35 @@ php artisan migrate:rollback --step=1
 ```
 Then revert Faq.php, FaqController.php, and faqs/create.blade.php.
 
+
+---
+
+### ✅ ENTRY 13 — Persian Fields Added to Public Notifications Form
+**Time:** June 25, 2026 - Evening session
+
+**What we did:**
+Added optional Persian fields for Title and Description on the Public Notifications form at `/admin/public_notifications/create`.
+
+**Database:**
+- Migration: `database/migrations/2026_06_25_135913_add_persian_fields_to_public_notifications.php`
+- Added 2 nullable columns to `public_notifications` table:
+  - `title_fa` (VARCHAR 255) — Persian title
+  - `description_fa` (TEXT) — Persian description
+
+**Files changed:**
+1. `app/Models/PublicNotification.php` — added `title_fa`, `description_fa` to `$fillable`
+2. `app/Http/Controllers/admin/PublicNotificationController.php`
+   - Added `title_fa` and `description_fa` to validation rules (both nullable)
+   - Added both fields to the save logic in `store()`
+3. `resources/views/admin/public_notifications/create.blade.php`
+   - Title and Title (Persian) now side by side in a row
+   - Description and Description (Persian) now side by side in a row
+   - Both Persian fields have `dir="rtl"` and Farsi placeholder text
+
+**Rollback:**
+```
+cd D:\DXB-APPS\tai_chi
+php artisan migrate:rollback --step=1
+```
+Then revert PublicNotification.php, PublicNotificationController.php, and public_notifications/create.blade.php.
+
