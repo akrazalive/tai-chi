@@ -18,6 +18,13 @@
                                     placeholder="Enter Title" required value="{{ $title }}">
                             </div>
                         </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="title_fa">Title (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="title_fa" name="title_fa"
+                                    placeholder="عنوان را وارد کنید" value="{{ $title_fa }}">
+                            </div>
+                        </div>
 
                         <div class="col-xl-6">
                             <div class="mb-3">
@@ -25,6 +32,13 @@
                                 <input type="number" class="form-control" id="duration_mins" name="duration_mins"
                                     placeholder="Enter duration in minutes (e.g. 30)" required value="{{ $duration_mins }}">
                                 <small class="text-muted">Used dynamically by the recommendation engine.</small>
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="duration_mins_fa">Duration (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="duration_mins_fa" name="duration_mins_fa"
+                                    placeholder="مثلاً: ۳۰" value="{{ $duration_mins_fa }}">
                             </div>
                         </div>
 

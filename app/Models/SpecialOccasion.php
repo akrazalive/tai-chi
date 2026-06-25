@@ -11,6 +11,7 @@ class SpecialOccasion extends Model
 
     protected $fillable = [
         'title',
+        'title_fa',
         'image',
         'status',
         'sort_order',

@@ -20,6 +20,7 @@ class EnergyLevelController extends Controller
     {
         $page_heading = "Create Energy Level";
         $title = '';
+        $title_fa = '';
         $sort_order = 0;
         $status = 1;
 
@@ -28,23 +29,20 @@ class EnergyLevelController extends Controller
             $item = EnergyLevel::find($id);
             if ($item) {
                 $title = $item->title;
+                $title_fa = $item->title_fa;
                 $sort_order = $item->sort_order;
                 $status = $item->status;
             }
         }
 
-        return view('admin.energy_levels.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.energy_levels.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
     {
         $id = $request->id;
 
-        $rules = [
-            'title' => 'required|max:255',
-            'sort_order' => 'required|integer',
-            'status' => 'required|in:0,1',
-        ];
+        $rules = ['title' => 'required|max:255', 'title_fa' => 'nullable|string|max:255', 'sort_order' => 'required|integer', 'status' => 'required|in:0,1',];
 
         $validator = Validator::make($request->all(), $rules);
 
@@ -63,6 +61,7 @@ class EnergyLevelController extends Controller
             }
 
             $item->title = $request->title;
+            $item->title_fa = $request->title_fa;
             $item->sort_order = $request->sort_order;
             $item->status = $request->status;
 

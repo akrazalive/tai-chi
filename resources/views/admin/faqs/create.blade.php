@@ -22,8 +22,20 @@
                         </div>
                         <div class="col-xxl-12 col-md-12">
                             <div>
+                                <label for="question_fa" class="form-label">Question (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="question_fa" name="question_fa" value="{{ $faq ? $faq->question_fa : '' }}" placeholder="سوال را به فارسی وارد کنید">
+                            </div>
+                        </div>
+                        <div class="col-xxl-12 col-md-12">
+                            <div>
                                 <label for="answer" class="form-label">Answer</label>
                                 <textarea class="form-control" id="answer" name="answer" rows="4" required>{{ $faq ? $faq->answer : '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-xxl-12 col-md-12">
+                            <div>
+                                <label for="answer_fa" class="form-label">Answer (Persian)</label>
+                                <textarea class="form-control" dir="rtl" id="answer_fa" name="answer_fa" rows="4" style="font-family:'Tahoma','Arial',sans-serif;" placeholder="پاسخ را به فارسی وارد کنید">{{ $faq ? $faq->answer_fa : '' }}</textarea>
                             </div>
                         </div>
                         <div class="col-xxl-6 col-md-6">

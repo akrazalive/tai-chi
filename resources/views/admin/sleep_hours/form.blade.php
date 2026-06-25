@@ -18,14 +18,14 @@
                                     placeholder="Enter Title" required value="{{ $title }}">
                             </div>
                         </div>
-
                         <div class="col-xl-6">
                             <div class="mb-3">
-                                <label class="form-label" for="sort_order">Sort Order <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control" id="sort_order" name="sort_order"
-                                    placeholder="Enter sort order" required value="{{ $sort_order }}">
+                                <label class="form-label" for="title_fa">Title (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="title_fa" name="title_fa"
+                                    placeholder="عنوان را وارد کنید" value="{{ $title_fa }}">
                             </div>
                         </div>
+
                     </div>
 
                     <div class="row">
@@ -36,12 +36,26 @@
                                     placeholder="Enter min hours" value="{{ $min_hours }}">
                             </div>
                         </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="min_hours_fa">Min Hours (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="min_hours_fa" name="min_hours_fa"
+                                    placeholder="مثلاً: ۶" value="{{ $min_hours_fa }}">
+                            </div>
+                        </div>
 
                         <div class="col-xl-6">
                             <div class="mb-3">
                                 <label class="form-label" for="max_hours">Max Hours</label>
                                 <input type="number" class="form-control" id="max_hours" name="max_hours"
                                     placeholder="Enter max hours" value="{{ $max_hours }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="max_hours_fa">Max Hours (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="max_hours_fa" name="max_hours_fa"
+                                    placeholder="مثلاً: ۸" value="{{ $max_hours_fa }}">
                             </div>
                         </div>
                     </div>
@@ -82,7 +96,6 @@
                 title: { required: true, maxlength: 255 },
                 min_hours: { digits: true },
                 max_hours: { digits: true },
-                sort_order: { required: true, digits: true },
                 status: { required: true }
             },
             errorPlacement: function (error, element) { error.appendTo(element.parent()); },

@@ -20,6 +20,7 @@ class BestShapeController extends Controller
     {
         $page_heading = "Create Best Shape";
         $title = '';
+        $title_fa = '';
         $sort_order = 0;
         $status = 1;
 
@@ -28,12 +29,13 @@ class BestShapeController extends Controller
             $best_shape = BestShape::find($id);
             if ($best_shape) {
                 $title = $best_shape->title;
+                $title_fa = $best_shape->title_fa;
                 $sort_order = $best_shape->sort_order;
                 $status = $best_shape->status;
             }
         }
 
-        return view('admin.best_shapes.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.best_shapes.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
@@ -42,6 +44,7 @@ class BestShapeController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
         ];
@@ -63,6 +66,7 @@ class BestShapeController extends Controller
             }
 
             $best_shape->title = $request->title;
+            $best_shape->title_fa = $request->title_fa;
             $best_shape->sort_order = $request->sort_order;
             $best_shape->status = $request->status;
 

@@ -20,6 +20,7 @@ class BotheringIssueController extends Controller
     {
         $page_heading = "Create Bothering Issue";
         $title = '';
+        $title_fa = '';
         $sort_order = 0;
         $status = 1;
 
@@ -28,23 +29,20 @@ class BotheringIssueController extends Controller
             $issue = BotheringIssue::find($id);
             if ($issue) {
                 $title = $issue->title;
+                $title_fa = $issue->title_fa;
                 $sort_order = $issue->sort_order;
                 $status = $issue->status;
             }
         }
 
-        return view('admin.bothering_issues.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.bothering_issues.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
     {
         $id = $request->id;
 
-        $rules = [
-            'title' => 'required|max:255',
-            'sort_order' => 'required|integer',
-            'status' => 'required|in:0,1',
-        ];
+        $rules = ['title' => 'required|max:255', 'title_fa' => 'nullable|string|max:255', 'sort_order' => 'required|integer', 'status' => 'required|in:0,1',];
 
         $validator = Validator::make($request->all(), $rules);
 
@@ -63,6 +61,7 @@ class BotheringIssueController extends Controller
             }
 
             $issue->title = $request->title;
+            $issue->title_fa = $request->title_fa;
             $issue->sort_order = $request->sort_order;
             $issue->status = $request->status;
 

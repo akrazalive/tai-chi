@@ -60,10 +60,12 @@ class FaqController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'question' => 'required',
-            'answer' => 'required',
-            'status' => 'required',
-            'sort_order' => 'nullable|integer',
+            'question'    => 'required',
+            'question_fa' => 'nullable|string',
+            'answer'      => 'required',
+            'answer_fa'   => 'nullable|string',
+            'status'      => 'required',
+            'sort_order'  => 'nullable|integer',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -73,11 +75,13 @@ class FaqController extends Controller
 
         try {
             $data = [
-                'question' => $request->question,
-                'answer' => $request->answer,
-                'status' => $request->status,
-                'type' => $request->type,
-                'sort_order' => $request->sort_order ?? 0,
+                'question'    => $request->question,
+                'question_fa' => $request->question_fa,
+                'answer'      => $request->answer,
+                'answer_fa'   => $request->answer_fa,
+                'status'      => $request->status,
+                'type'        => $request->type,
+                'sort_order'  => $request->sort_order ?? 0,
             ];
 
             if ($request->id) {

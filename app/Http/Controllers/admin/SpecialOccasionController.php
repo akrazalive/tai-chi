@@ -20,6 +20,7 @@ class SpecialOccasionController extends Controller
     {
         $page_heading = "Create Special Occasion";
         $title = '';
+        $title_fa = '';
         $image = '';
         $sort_order = 0;
         $status = 1;
@@ -29,13 +30,14 @@ class SpecialOccasionController extends Controller
             $item = SpecialOccasion::find($id);
             if ($item) {
                 $title = $item->title;
+                $title_fa = $item->title_fa;
                 $image = $item->image;
                 $sort_order = $item->sort_order;
                 $status = $item->status;
             }
         }
 
-        return view('admin.special_occasions.form', compact('page_heading', 'id', 'title', 'image', 'sort_order', 'status'));
+        return view('admin.special_occasions.form', compact('page_heading', 'id', 'title', 'title_fa', 'image', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
@@ -44,6 +46,7 @@ class SpecialOccasionController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
         ];
@@ -71,6 +74,7 @@ class SpecialOccasionController extends Controller
             }
 
             $item->title = $request->title;
+            $item->title_fa = $request->title_fa;
             $item->sort_order = $request->sort_order;
             $item->status = $request->status;
 

@@ -22,19 +22,28 @@ class MembershipPlanController extends Controller
         $page_heading = "Create Membership Plan";
         $plan = null;
         $title = '';
+        $title_fa = '';
         $subtitle = '';
+        $subtitle_fa = '';
         $description = '';
+        $description_fa = '';
         $price = '';
+        $price_fa = '';
         $no_of_days = '';
+        $no_of_days_fa = '';
         $trial_days = '';
+        $trial_days_fa = '';
         $icon_image_url = '';
-        
+
         $discount_badge_text = '';
+        $discount_badge_text_fa = '';
         $monthly_price = '';
+        $monthly_price_fa = '';
         $offer_end_date = '';
         $is_newcomer_gift = 0;
         $gift_banner_text = '';
-        
+        $gift_banner_text_fa = '';
+
         $status = 1;
         $selected_categories = [];
 
@@ -43,19 +52,28 @@ class MembershipPlanController extends Controller
             $plan = MembershipPlan::with('categories')->find($id);
             if ($plan) {
                 $title = $plan->title;
+                $title_fa = $plan->title_fa;
                 $subtitle = $plan->subtitle;
+                $subtitle_fa = $plan->subtitle_fa;
                 $description = $plan->description;
+                $description_fa = $plan->description_fa;
                 $price = $plan->price;
+                $price_fa = $plan->price_fa;
                 $no_of_days = $plan->no_of_days;
+                $no_of_days_fa = $plan->no_of_days_fa;
                 $trial_days = $plan->trial_days;
+                $trial_days_fa = $plan->trial_days_fa;
                 $icon_image_url = $plan->icon_image_url;
-                
+
                 $discount_badge_text = $plan->discount_badge_text;
+                $discount_badge_text_fa = $plan->discount_badge_text_fa;
                 $monthly_price = $plan->monthly_price;
+                $monthly_price_fa = $plan->monthly_price_fa;
                 $offer_end_date = $plan->offer_end_date ? \Carbon\Carbon::parse($plan->offer_end_date)->format('Y-m-d\TH:i') : '';
                 $is_newcomer_gift = $plan->is_newcomer_gift;
                 $gift_banner_text = $plan->gift_banner_text;
-                
+                $gift_banner_text_fa = $plan->gift_banner_text_fa;
+
                 $status = $plan->status;
                 $selected_categories = $plan->categories->pluck('id')->toArray();
             }
@@ -63,7 +81,7 @@ class MembershipPlanController extends Controller
 
         $categories = Category::where('status', 1)->get();
 
-        return view('admin.membership_plans.form', compact('page_heading', 'id', 'title', 'subtitle', 'description', 'price', 'no_of_days', 'trial_days', 'icon_image_url', 'discount_badge_text', 'monthly_price', 'offer_end_date', 'is_newcomer_gift', 'gift_banner_text', 'status', 'categories', 'selected_categories'));
+        return view('admin.membership_plans.form', compact('page_heading', 'id', 'title', 'title_fa', 'subtitle', 'subtitle_fa', 'description', 'description_fa', 'price', 'price_fa', 'no_of_days', 'no_of_days_fa', 'trial_days', 'trial_days_fa', 'icon_image_url', 'discount_badge_text', 'discount_badge_text_fa', 'monthly_price', 'monthly_price_fa', 'offer_end_date', 'is_newcomer_gift', 'gift_banner_text', 'gift_banner_text_fa', 'status', 'categories', 'selected_categories'));
     }
 
     public function store(Request $request)
@@ -71,18 +89,27 @@ class MembershipPlanController extends Controller
         $id = $request->id;
 
         $rules = [
-            'title' => 'required|max:255',
-            'price' => 'required|numeric',
-            'no_of_days' => 'required|integer',
-            'trial_days' => 'nullable|integer|min:0',
-            'discount_badge_text' => 'nullable|string|max:100',
-            'monthly_price' => 'nullable|numeric',
-            'offer_end_date' => 'nullable|date',
-            'is_newcomer_gift' => 'nullable|in:0,1',
-            'gift_banner_text' => 'nullable|string|max:255',
-            'status' => 'required|in:0,1',
-            'categories' => 'nullable|array',
-            'icon_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'title'                    => 'required|max:255',
+            'title_fa'                 => 'nullable|string|max:255',
+            'subtitle_fa'              => 'nullable|string|max:255',
+            'description_fa'           => 'nullable|string',
+            'price_fa'                 => 'nullable|string|max:50',
+            'no_of_days_fa'            => 'nullable|string|max:50',
+            'trial_days_fa'            => 'nullable|string|max:50',
+            'monthly_price_fa'         => 'nullable|string|max:50',
+            'discount_badge_text_fa'   => 'nullable|string|max:100',
+            'gift_banner_text_fa'      => 'nullable|string|max:255',
+            'price'                    => 'required|numeric',
+            'no_of_days'               => 'required|integer',
+            'trial_days'               => 'nullable|integer|min:0',
+            'discount_badge_text'      => 'nullable|string|max:100',
+            'monthly_price'            => 'nullable|numeric',
+            'offer_end_date'           => 'nullable|date',
+            'is_newcomer_gift'         => 'nullable|in:0,1',
+            'gift_banner_text'         => 'nullable|string|max:255',
+            'status'                   => 'required|in:0,1',
+            'categories'               => 'nullable|array',
+            'icon_image'               => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -113,18 +140,27 @@ class MembershipPlanController extends Controller
             }
 
             $plan->title = $request->title;
+            $plan->title_fa = $request->title_fa;
             $plan->subtitle = $request->subtitle;
+            $plan->subtitle_fa = $request->subtitle_fa;
             $plan->description = $request->description;
+            $plan->description_fa = $request->description_fa;
             $plan->price = $request->price;
+            $plan->price_fa = $request->price_fa;
             $plan->no_of_days = $request->no_of_days;
+            $plan->no_of_days_fa = $request->no_of_days_fa;
             $plan->trial_days = $request->trial_days;
-            
+            $plan->trial_days_fa = $request->trial_days_fa;
+
             $plan->discount_badge_text = $request->discount_badge_text;
+            $plan->discount_badge_text_fa = $request->discount_badge_text_fa;
             $plan->monthly_price = $request->monthly_price;
+            $plan->monthly_price_fa = $request->monthly_price_fa;
             $plan->offer_end_date = $request->offer_end_date;
             $plan->is_newcomer_gift = $request->is_newcomer_gift ?? 0;
             $plan->gift_banner_text = $request->gift_banner_text;
-            
+            $plan->gift_banner_text_fa = $request->gift_banner_text_fa;
+
             $plan->status = $request->status;
 
             if ($request->hasFile('icon_image')) {
@@ -142,7 +178,8 @@ class MembershipPlanController extends Controller
                 $plan->categories()->detach();
             }
 
-            // --- STRIPE SYNC LOGIC ---
+            // --- STRIPE SYNC LOGIC --- (only runs in production, skipped on local)
+            if (env('APP_ENV') !== 'local') {
             \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
             
             // 1. Manage Product
@@ -219,7 +256,8 @@ class MembershipPlanController extends Controller
                     }
                 }
             }
-            // --- END STRIPE LOGIC ---
+            } // end if not local
+            // --- END STRIPE LOGIC (production only) ---
 
             DB::commit();
 

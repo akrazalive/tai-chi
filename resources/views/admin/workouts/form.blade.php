@@ -39,9 +39,23 @@
                         </div>
                         <div class="col-xl-6">
                             <div class="mb-3">
+                                <label class="form-label" for="title_fa">Title (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="title_fa" name="title_fa"
+                                    placeholder="عنوان را وارد کنید" value="{{ $title_fa }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
                                 <label class="form-label" for="subtitle">Subtitle</label>
                                 <input type="text" class="form-control" id="subtitle" name="subtitle"
                                     placeholder="Enter Subtitle" value="{{ $subtitle }}">
+                            </div>
+                        </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="subtitle_fa">Subtitle (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="subtitle_fa" name="subtitle_fa"
+                                    placeholder="زیرنویس را وارد کنید" value="{{ $subtitle_fa }}">
                             </div>
                         </div>
 
@@ -49,6 +63,12 @@
                             <div class="mb-3">
                                 <label class="form-label" for="description">Description</label>
                                 <textarea class="form-control" id="description" name="description" rows="3">{{ $description }}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-xl-12">
+                            <div class="mb-3">
+                                <label class="form-label" for="description_fa">Description (Persian)</label>
+                                <textarea class="form-control" dir="rtl" id="description_fa" name="description_fa" rows="3" style="font-family:'Tahoma','Arial',sans-serif;">{{ $description_fa }}</textarea>
                             </div>
                         </div>
 
@@ -96,6 +116,10 @@
                                         <label class="mb-0 me-2 fw-bold">Group Name:</label>
                                         <input type="text" class="form-control form-control-sm" name="groups[{{ $gIndex }}][group_name]" value="{{ $groupName }}" placeholder="e.g. Warm Up, Main">
                                     </div>
+                                    <div class="d-flex align-items-center w-50 ms-2">
+                                        <label class="mb-0 me-2 fw-bold text-nowrap">Group (Persian):</label>
+                                        <input type="text" class="form-control form-control-sm" dir="rtl" name="groups[{{ $gIndex }}][group_name_fa]" value="{{ $groupExercises[0]->group_name_fa ?? '' }}" placeholder="نام گروه به فارسی">
+                                    </div>
                                     <button type="button" class="btn btn-danger btn-sm remove-group-btn"><i class="ri-delete-bin-line"></i> Remove Group</button>
                                 </div>
                                 <div class="card-body exercises-container p-3">
@@ -107,6 +131,10 @@
                                                 <div class="col-md-4 mb-2">
                                                     <label class="form-label">Exercise Title <span class="text-danger">*</span></label>
                                                     <input type="text" class="form-control" name="groups[{{ $gIndex }}][exercises][{{ $exIndex }}][title]" value="{{ $exercise->title }}" required>
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">Title (Persian)</label>
+                                                    <input type="text" class="form-control" dir="rtl" name="groups[{{ $gIndex }}][exercises][{{ $exIndex }}][title_fa]" value="{{ $exercise->title_fa }}" placeholder="عنوان تمرین">
                                                 </div>
                                                 <div class="col-md-4 mb-2">
                                                     <label class="form-label">Duration (Seconds) <span class="text-danger">*</span></label>
@@ -121,7 +149,7 @@
                                                 </div>
                                             </div>
                                             <div class="mt-2 instructions-container border-top pt-2">
-                                                <label class="form-label mb-1">Instructions</label>
+                                                <label class="form-label mb-1">Instructions (English)</label>
                                                 <div class="instructions-list">
                                                     @if(!empty($exercise->instructions) && is_array($exercise->instructions))
                                                         @foreach($exercise->instructions as $instIndex => $inst)
@@ -138,6 +166,25 @@
                                                     @endif
                                                 </div>
                                                 <button type="button" class="btn btn-sm btn-outline-secondary add-instruction-btn mt-1">+ Add Instruction</button>
+                                            </div>
+                                            <div class="mt-2 instructions-fa-container border-top pt-2">
+                                                <label class="form-label mb-1">Instructions (Persian)</label>
+                                                <div class="instructions-fa-list">
+                                                    @if(!empty($exercise->instructions_fa) && is_array($exercise->instructions_fa))
+                                                        @foreach($exercise->instructions_fa as $instIndex => $inst)
+                                                            <div class="d-flex mb-2 instruction-fa-row">
+                                                                <input type="text" dir="rtl" class="form-control me-2 form-control-sm" name="groups[{{ $gIndex }}][exercises][{{ $exIndex }}][instructions_fa][]" value="{{ $inst }}">
+                                                                <button type="button" class="btn btn-danger btn-sm remove-instruction-fa-btn"><i class="ri-subtract-line"></i></button>
+                                                            </div>
+                                                        @endforeach
+                                                    @else
+                                                        <div class="d-flex mb-2 instruction-fa-row">
+                                                            <input type="text" dir="rtl" class="form-control me-2 form-control-sm" name="groups[{{ $gIndex }}][exercises][{{ $exIndex }}][instructions_fa][]" placeholder="مرحله دستورالعمل را وارد کنید">
+                                                            <button type="button" class="btn btn-danger btn-sm remove-instruction-fa-btn"><i class="ri-subtract-line"></i></button>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary add-instruction-fa-btn mt-1">+ Add Persian Instruction</button>
                                             </div>
                                         </div>
                                     @endforeach
@@ -326,6 +373,10 @@
                 <label class="mb-0 me-2 fw-bold">Group Name:</label>
                 <input type="text" class="form-control form-control-sm" name="groups[__GINDEX__][group_name]" placeholder="e.g. Warm Up, Main">
             </div>
+            <div class="d-flex align-items-center w-50 ms-2">
+                <label class="mb-0 me-2 fw-bold text-nowrap">Group (Persian):</label>
+                <input type="text" class="form-control form-control-sm" dir="rtl" name="groups[__GINDEX__][group_name_fa]" placeholder="نام گروه به فارسی">
+            </div>
             <button type="button" class="btn btn-danger btn-sm remove-group-btn"><i class="ri-delete-bin-line"></i> Remove Group</button>
         </div>
         <div class="card-body exercises-container p-3">
@@ -347,6 +398,10 @@
                 <input type="text" class="form-control" name="groups[__GINDEX__][exercises][__EXINDEX__][title]" required>
             </div>
             <div class="col-md-4 mb-2">
+                <label class="form-label">Title (Persian)</label>
+                <input type="text" class="form-control" dir="rtl" name="groups[__GINDEX__][exercises][__EXINDEX__][title_fa]" placeholder="عنوان تمرین">
+            </div>
+            <div class="col-md-4 mb-2">
                 <label class="form-label">Duration (Seconds) <span class="text-danger">*</span></label>
                 <input type="number" class="form-control" name="groups[__GINDEX__][exercises][__EXINDEX__][duration_seconds]" required>
             </div>
@@ -356,7 +411,7 @@
             </div>
         </div>
         <div class="mt-2 instructions-container border-top pt-2">
-            <label class="form-label mb-1">Instructions</label>
+            <label class="form-label mb-1">Instructions (English)</label>
             <div class="instructions-list">
                 <div class="d-flex mb-2 instruction-row">
                     <input type="text" class="form-control me-2 form-control-sm" name="groups[__GINDEX__][exercises][__EXINDEX__][instructions][]" placeholder="Enter instruction step">
@@ -364,6 +419,16 @@
                 </div>
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary add-instruction-btn mt-1">+ Add Instruction</button>
+        </div>
+        <div class="mt-2 instructions-fa-container border-top pt-2">
+            <label class="form-label mb-1">Instructions (Persian)</label>
+            <div class="instructions-fa-list">
+                <div class="d-flex mb-2 instruction-fa-row">
+                    <input type="text" dir="rtl" class="form-control me-2 form-control-sm" name="groups[__GINDEX__][exercises][__EXINDEX__][instructions_fa][]" placeholder="مرحله دستورالعمل را وارد کنید">
+                    <button type="button" class="btn btn-danger btn-sm remove-instruction-fa-btn"><i class="ri-subtract-line"></i></button>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary add-instruction-fa-btn mt-1">+ Add Persian Instruction</button>
         </div>
     </div>
 </template>
@@ -431,6 +496,25 @@
         // Remove Instruction
         $(document).on('click', '.remove-instruction-btn', function() {
             $(this).closest('.instruction-row').remove();
+        });
+
+        // Add Persian Instruction
+        $(document).on('click', '.add-instruction-fa-btn', function() {
+            let container = $(this).closest('.instructions-fa-container').find('.instructions-fa-list');
+            let gIndex = $(this).closest('.group-block').data('group-index');
+            let exIndex = $(this).closest('.exercise-block').data('ex-index');
+            let rowHtml = `
+                <div class="d-flex mb-2 instruction-fa-row">
+                    <input type="text" dir="rtl" class="form-control me-2 form-control-sm" name="groups[${gIndex}][exercises][${exIndex}][instructions_fa][]" placeholder="مرحله دستورالعمل را وارد کنید">
+                    <button type="button" class="btn btn-danger btn-sm remove-instruction-fa-btn"><i class="ri-subtract-line"></i></button>
+                </div>
+            `;
+            container.append(rowHtml);
+        });
+
+        // Remove Persian Instruction
+        $(document).on('click', '.remove-instruction-fa-btn', function() {
+            $(this).closest('.instruction-fa-row').remove();
         });
 
         // Form Submit

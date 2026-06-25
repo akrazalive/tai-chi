@@ -20,6 +20,7 @@ class BodyTypeController extends Controller
     {
         $page_heading = "Create Body Type";
         $title = '';
+        $title_fa = '';
         $image_url = '';
         $sort_order = 0;
         $status = 1;
@@ -30,6 +31,7 @@ class BodyTypeController extends Controller
             $body_type = BodyType::find($id);
             if ($body_type) {
                 $title = $body_type->title;
+                $title_fa = $body_type->title_fa;
                 $sort_order = $body_type->sort_order;
                 $status = $body_type->status;
                 $gender = $body_type->gender;
@@ -37,7 +39,7 @@ class BodyTypeController extends Controller
             }
         }
 
-        return view('admin.body_types.form', compact('page_heading', 'id', 'title', 'sort_order', 'status', 'gender', 'image_url'));
+        return view('admin.body_types.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status', 'gender', 'image_url'));
     }
 
     public function store(Request $request)
@@ -46,6 +48,7 @@ class BodyTypeController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
             'gender' => 'required|in:1,2,3',
@@ -69,6 +72,7 @@ class BodyTypeController extends Controller
             }
 
             $body_type->title = $request->title;
+            $body_type->title_fa = $request->title_fa;
             $body_type->sort_order = $request->sort_order;
             $body_type->status = $request->status;
             $body_type->gender = $request->gender;

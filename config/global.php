@@ -12,7 +12,7 @@ $config['booking_prefix'] = 'ING-';
 $config['user_prefix'] = 'ING';
 $config['device_prefix'] = "ING-";
 
-$config['upload_bucket'] = 's3'; //'s3';//s3
+$config['upload_bucket'] = env('APP_ENV') === 'local' ? 'local' : 's3'; // local dev saves locally, production uses S3
 $config['upload_path'] = 'storage/';
 $config['user_image_upload_dir'] = 'taichai/users/';
 $config['plan_icon_upload_dir'] = 'taichai/plans/';

@@ -20,6 +20,7 @@ class MainGoalController extends Controller
     {
         $page_heading = "Create Main Goal";
         $title = '';
+        $title_fa = '';
         $sort_order = 0;
         $status = 1;
 
@@ -28,12 +29,13 @@ class MainGoalController extends Controller
             $goal = MainGoal::find($id);
             if ($goal) {
                 $title = $goal->title;
+                $title_fa = $goal->title_fa;
                 $sort_order = $goal->sort_order;
                 $status = $goal->status;
             }
         }
 
-        return view('admin.main_goals.form', compact('page_heading', 'id', 'title', 'sort_order', 'status'));
+        return view('admin.main_goals.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status'));
     }
 
     public function store(Request $request)
@@ -42,6 +44,7 @@ class MainGoalController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'sort_order' => 'required|integer',
             'status' => 'required|in:0,1',
         ];
@@ -63,6 +66,7 @@ class MainGoalController extends Controller
             }
 
             $goal->title = $request->title;
+            $goal->title_fa = $request->title_fa;
             $goal->sort_order = $request->sort_order;
             $goal->status = $request->status;
 

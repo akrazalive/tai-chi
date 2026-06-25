@@ -24,8 +24,11 @@ class WorkoutController extends Controller
         $workout = null;
         
         $title = '';
+        $title_fa = '';
         $subtitle = '';
+        $subtitle_fa = '';
         $description = '';
+        $description_fa = '';
         $difficulty_level = '';
         $duration_mins = '';
         $duration_seconds = '';
@@ -43,8 +46,11 @@ class WorkoutController extends Controller
             $workout = Workout::with('exercises')->find($id);
             if ($workout) {
                 $title = $workout->title;
+                $title_fa = $workout->title_fa;
                 $subtitle = $workout->subtitle;
+                $subtitle_fa = $workout->subtitle_fa;
                 $description = $workout->description;
+                $description_fa = $workout->description_fa;
                 $difficulty_level = $workout->difficulty_level;
                 $duration_mins = $workout->duration_mins;
                 $duration_seconds = $workout->duration_seconds;
@@ -65,7 +71,7 @@ class WorkoutController extends Controller
             }
         }
 
-        return view('admin.workouts.form', compact('page_heading', 'id', 'title', 'subtitle', 'description', 'difficulty_level', 'duration_mins', 'duration_seconds', 'calories_burn_estimate', 'thumbnail_image', 'video_url', 'is_premium', 'status', 'exercises', 'grouped_exercises', 'workout'));
+        return view('admin.workouts.form', compact('page_heading', 'id', 'title', 'title_fa', 'subtitle', 'subtitle_fa', 'description', 'description_fa', 'difficulty_level', 'duration_mins', 'duration_seconds', 'calories_burn_estimate', 'thumbnail_image', 'video_url', 'is_premium', 'status', 'exercises', 'grouped_exercises', 'workout'));
     }
 
     public function store(Request $request)
@@ -73,14 +79,17 @@ class WorkoutController extends Controller
         $id = $request->id;
 
         $rules = [
-            'title' => 'required|string|max:255',
-            'subtitle' => 'nullable|string|max:255',
-            'difficulty_level' => 'required|string|max:100',
-            'duration_seconds' => 'nullable|integer',
+            'title'                  => 'required|string|max:255',
+            'title_fa'               => 'nullable|string|max:255',
+            'subtitle'               => 'nullable|string|max:255',
+            'subtitle_fa'            => 'nullable|string|max:255',
+            'description_fa'         => 'nullable|string',
+            'difficulty_level'       => 'required|string|max:100',
+            'duration_seconds'       => 'nullable|integer',
             'calories_burn_estimate' => 'nullable|integer',
-            'thumbnail_image' => 'nullable|image|max:2048',
-            'video_url' => 'nullable|mimes:mp4,mov,ogg,qt|max:20000',
-            'status' => 'required|in:0,1',
+            'thumbnail_image'        => 'nullable|image|max:2048',
+            'video_url'              => 'nullable|mimes:mp4,mov,ogg,qt|max:20000',
+            'status'                 => 'required|in:0,1',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -97,8 +106,11 @@ class WorkoutController extends Controller
             }
 
             $workout->title = $request->title;
+            $workout->title_fa = $request->title_fa;
             $workout->subtitle = $request->subtitle;
+            $workout->subtitle_fa = $request->subtitle_fa;
             $workout->description = $request->description;
+            $workout->description_fa = $request->description_fa;
             $workout->difficulty_level = $request->difficulty_level;
             $workout->duration_mins = $request->duration_mins ?? 0;
             $workout->duration_seconds = $request->duration_seconds ?? 0;
@@ -148,12 +160,14 @@ class WorkoutController extends Controller
                                 $exercise->workout_id = $workout->id;
                             }
 
-                            $exercise->group_name = $groupName;
-                            $exercise->title = $exerciseData['title'] ?? 'Untitled Exercise';
+                            $exercise->group_name    = $groupName;
+                            $exercise->group_name_fa = $groupData['group_name_fa'] ?? null;
+                            $exercise->title         = $exerciseData['title'] ?? 'Untitled Exercise';
+                            $exercise->title_fa      = $exerciseData['title_fa'] ?? null;
                             $exercise->duration_seconds = $exerciseData['duration_seconds'] ?? 0;
-                            $exercise->sort_order = $sortOrder++;
+                            $exercise->sort_order    = $sortOrder++;
 
-                            // Filter out empty instructions
+                            // Filter out empty English instructions
                             $instructions = [];
                             if (!empty($exerciseData['instructions']) && is_array($exerciseData['instructions'])) {
                                 foreach ($exerciseData['instructions'] as $inst) {
@@ -163,6 +177,17 @@ class WorkoutController extends Controller
                                 }
                             }
                             $exercise->instructions = $instructions;
+
+                            // Filter out empty Persian instructions
+                            $instructions_fa = [];
+                            if (!empty($exerciseData['instructions_fa']) && is_array($exerciseData['instructions_fa'])) {
+                                foreach ($exerciseData['instructions_fa'] as $inst) {
+                                    if (!empty(trim($inst))) {
+                                        $instructions_fa[] = trim($inst);
+                                    }
+                                }
+                            }
+                            $exercise->instructions_fa = $instructions_fa;
 
                             // Handle Exercise Video Upload
                             if ($request->hasFile("groups.{$groupIndex}.exercises.{$exIndex}.video")) {

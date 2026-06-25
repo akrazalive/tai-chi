@@ -49,7 +49,16 @@
         }
     </style>
     @yield('head')
-
+    <style>
+        /* Persian field styling — applies to all admin forms */
+        input[dir="rtl"],
+        textarea[dir="rtl"] {
+            font-size: 0.75rem;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            letter-spacing: 0;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 
 <body>

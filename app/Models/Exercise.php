@@ -9,15 +9,19 @@ class Exercise extends Model
     protected $fillable = [
         'workout_id',
         'group_name',
+        'group_name_fa',
         'title',
+        'title_fa',
         'video',
         'duration_seconds',
         'instructions',
+        'instructions_fa',
         'sort_order',
     ];
 
     protected $casts = [
-        'instructions' => 'array',
+        'instructions'    => 'array',
+        'instructions_fa' => 'array',
     ];
 
     protected $appends = ['video_url_full'];

@@ -20,24 +20,30 @@ class SleepHourController extends Controller
     {
         $page_heading = "Create Sleep Hour";
         $title = '';
+        $title_fa = '';
         $sort_order = 0;
         $status = 1;
         $min_hours = '';
+        $min_hours_fa = '';
         $max_hours = '';
+        $max_hours_fa = '';
 
         if (!empty($id)) {
             $page_heading = "Edit Sleep Hour";
             $item = SleepHour::find($id);
             if ($item) {
                 $title = $item->title;
+                $title_fa = $item->title_fa;
                 $sort_order = $item->sort_order;
                 $status = $item->status;
                 $min_hours = $item->min_hours;
+                $min_hours_fa = $item->min_hours_fa;
                 $max_hours = $item->max_hours;
+                $max_hours_fa = $item->max_hours_fa;
             }
         }
 
-        return view('admin.sleep_hours.form', compact('page_heading', 'id', 'title', 'sort_order', 'status', 'min_hours', 'max_hours'));
+        return view('admin.sleep_hours.form', compact('page_heading', 'id', 'title', 'title_fa', 'sort_order', 'status', 'min_hours', 'min_hours_fa', 'max_hours', 'max_hours_fa'));
     }
 
     public function store(Request $request)
@@ -46,9 +52,12 @@ class SleepHourController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'min_hours' => 'nullable|integer',
+            'min_hours_fa' => 'nullable|string|max:50',
             'max_hours' => 'nullable|integer',
-            'sort_order' => 'required|integer',
+            'max_hours_fa' => 'nullable|string|max:50',
+            'sort_order' => 'nullable|integer',
             'status' => 'required|in:0,1',
         ];
 
@@ -69,9 +78,12 @@ class SleepHourController extends Controller
             }
 
             $item->title = $request->title;
+            $item->title_fa = $request->title_fa;
             $item->min_hours = $request->min_hours;
+            $item->min_hours_fa = $request->min_hours_fa;
             $item->max_hours = $request->max_hours;
-            $item->sort_order = $request->sort_order;
+            $item->max_hours_fa = $request->max_hours_fa;
+            $item->sort_order = $request->sort_order ?? 0;
             $item->status = $request->status;
 
             $item->save();

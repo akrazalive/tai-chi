@@ -12,8 +12,11 @@ class Workout extends Model
     
     protected $fillable = [
         'title',
+        'title_fa',
         'subtitle',
+        'subtitle_fa',
         'description',
+        'description_fa',
         'duration_mins',
         'duration_seconds',
         'calories_burn_estimate',

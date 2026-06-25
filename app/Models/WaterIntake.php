@@ -11,6 +11,7 @@ class WaterIntake extends Model
 
     protected $fillable = [
         'title',
+        'title_fa',
         'status',
         'sort_order',
         'created_by',

@@ -11,8 +11,11 @@ class SleepHour extends Model
 
     protected $fillable = [
         'title',
+        'title_fa',
         'min_hours',
+        'min_hours_fa',
         'max_hours',
+        'max_hours_fa',
         'status',
         'sort_order',
         'created_by',

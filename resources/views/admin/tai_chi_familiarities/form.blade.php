@@ -18,6 +18,13 @@
                                     placeholder="Enter Title" required value="{{ $title }}">
                             </div>
                         </div>
+                        <div class="col-xl-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="title_fa">Title (Persian)</label>
+                                <input type="text" class="form-control" dir="rtl" id="title_fa" name="title_fa"
+                                    placeholder="عنوان را وارد کنید" value="{{ $title_fa }}">
+                            </div>
+                        </div>
 
                         <div class="col-xl-6">
                             <div class="mb-3">
