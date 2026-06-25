@@ -1,0 +1,169 @@
+================================================================
+NEW PC SETUP GUIDE — TAI CHI PROJECT
+================================================================
+Written: June 25, 2026
+Project: https://gitlab.com/A2solution1/tai_chi/-/tree/asif-work
+----------------------------------------------------------------
+
+WHAT YOU NEED TO INSTALL FIRST
+================================================================
+
+1. PHP 8.2
+   - Download from: https://windows.php.net/download/
+   - Get: PHP 8.2 Non Thread Safe (NTS) x64 zip
+   - Extract to: C:\php8.2 (or D:\php8.2)
+   - Copy php.ini-development -> rename to php.ini
+   - Open php.ini and uncomment (remove semicolon) these lines:
+       extension=pdo_pgsql
+       extension=pgsql
+       extension=mbstring
+       extension=openssl
+       extension=curl
+       extension=fileinfo
+       extension=zip
+       extension=intl
+       extension=bcmath
+       extension=sodium
+       extension=gd
+   - Also set: extension_dir = "C:\php8.2\ext"
+   - Add C:\php8.2 to System PATH (Environment Variables)
+
+2. Composer
+   - Download from: https://getcomposer.org/Composer-Setup.exe
+   - Run installer, point it to your php.exe location
+   - Verify: open new terminal and run: composer --version
+
+3. PostgreSQL 12
+   - Download from: https://get.enterprisedb.com/postgresql/postgresql-12.22-1-windows-x64.exe
+   - Install with defaults
+   - Set a password for postgres user (remember it!)
+   - Default port: 5432
+   - Skip Stack Builder at the end
+   - Add PostgreSQL bin folder to PATH (e.g. C:\Program Files\PostgreSQL\12\bin)
+
+4. Git (Portable or full installer)
+   - Download from: https://git-scm.com/download/win
+   - Install with defaults OR use PortableGit
+   - Add git bin folder to System PATH
+   - Verify: git --version
+
+----------------------------------------------------------------
+
+SETTING UP THE PROJECT
+================================================================
+
+Step 1 — Create your project folder
+   mkdir D:\DXB-APPS
+   cd D:\DXB-APPS
+
+Step 2 — Clone the project (asif-work branch)
+   git clone -b asif-work https://gitlab.com/A2solution1/tai_chi.git tai_chi
+   cd tai_chi
+
+   (If it asks for credentials:
+    Username: asafdxba
+    Password: use your GitLab personal access token)
+
+Step 3 — Configure git identity (so you can push later)
+   git config user.name "Asif"
+   git config user.email "asafdxba@gmail.com"
+
+Step 4 — Install PHP dependencies
+   composer install
+
+Step 5 — Create the database
+   Open terminal and run:
+   psql -U postgres -c "CREATE DATABASE tai_chi;"
+   (enter your postgres password when asked)
+
+Step 6 — Import the database backup
+   If you have the backup file (db_backup.sql), run:
+   psql -U postgres -d tai_chi -f "path\to\db_backup.sql"
+
+   If no backup, run migrations only:
+   php artisan migrate
+
+Step 7 — Create your .env file
+   copy .env.example .env
+
+   Open .env and set these values:
+   APP_ENV=local
+   APP_KEY=  (leave blank for now, will generate in Step 8)
+   APP_URL=http://127.0.0.1:8000
+
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=tai_chi
+   DB_USERNAME=postgres
+   DB_PASSWORD=YOUR_POSTGRES_PASSWORD
+
+   FIREBASE_CREDENTIALS=taichi-f979e-firebase-adminsdk-fbsvc-9e2f84348c.json
+   FIREBASE_DATABASE_URL=https://taichi-f979e-default-rtdb.firebaseio.com
+
+Step 8 — Generate app key
+   php artisan key:generate
+
+Step 9 — Run seeders (if fresh database with no data)
+   php artisan db:seed --class=PermissionSeeder
+   php artisan db:seed --class=AdminUserSeeder
+
+Step 10 — Start the server
+   php artisan serve
+
+   Open browser: http://127.0.0.1:8000/admin
+
+----------------------------------------------------------------
+
+ADMIN LOGIN CREDENTIALS
+================================================================
+URL:      http://127.0.0.1:8000/admin
+Email:    admin@admin.com
+Password: Hello@1985
+
+----------------------------------------------------------------
+
+IMPORTANT NOTES
+================================================================
+
+- The project uses local file storage when APP_ENV=local
+  (no AWS S3 needed on local machine)
+- Stripe is also skipped on local (no Stripe keys needed)
+- Firebase credentials file is already in the project root
+- All Persian language fields are already in the database
+  (migrations run in Step 6 or Step 7 will create them)
+
+----------------------------------------------------------------
+
+IF GIT PUSH FAILS (403 error)
+================================================================
+
+1. Open Windows Credential Manager
+2. Go to Windows Credentials tab
+3. Remove any gitlab.com entries
+4. Then push again — it will ask for username/password:
+   Username: asafdxba
+   Password: As@4u483
+
+Or push with credentials in URL:
+   git remote set-url origin https://asafdxba:As%404u483@gitlab.com/A2solution1/tai_chi.git
+   git push -u origin asif-work
+
+(@  is encoded as %40 in the URL)
+
+----------------------------------------------------------------
+
+FOLDER STRUCTURE ON THIS PC (for reference)
+================================================================
+D:\DXB-APPS\
+  tai_chi\          <- Main project (this repo, asif-work branch)
+  dxb-trial\        <- Test Laravel project (separate, not on GitLab)
+  db_backup(1).sql  <- Original database backup
+
+D:\php-8.2.31-nts-Win32-vs16-x64\  <- PHP installation
+D:\pgsql\                           <- PostgreSQL installation
+D:\Softwares\PortableGit\           <- Git installation
+
+================================================================
+END OF SETUP GUIDE
+================================================================
