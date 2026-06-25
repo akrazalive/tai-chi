@@ -8,7 +8,9 @@
         <div class="card" id="orderList">
             <div class="card-header border-0 d-flex align-items-center justify-content-between">
                 <h5 class="card-title mb-0">CMS Pages</h5>
-                
+                <a href="{{ route('admin.cms_pages.create') }}" class="btn btn-primary btn-sm">
+                    <i class="ri-add-line align-middle me-1"></i> Add New
+                </a>
             </div>
             <div class="card-body border border-dashed border-end-0 border-start-0">
                 <form>

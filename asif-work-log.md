@@ -404,3 +404,61 @@ php artisan migrate:rollback --step=1
 ```
 Then revert PublicNotification.php, PublicNotificationController.php, and public_notifications/create.blade.php.
 
+
+---
+
+### ✅ ENTRY 14 — Persian Fields Added to CMS Pages Form + Add New Button on List
+**Time:** June 25, 2026 - Evening session
+
+**What we did:**
+Added optional Persian fields for Title and Description on the CMS Pages create/edit form at `/admin/cms_pages/create`.
+Also added an "Add New" button on the CMS Pages list page at `/admin/cms_pages/`.
+
+**Database:**
+- Migration: `database/migrations/2026_06_25_150000_add_persian_fields_to_cms_pages.php`
+- Added 2 nullable columns to `cms_pages` table:
+  - `title_fa` (VARCHAR 255) — Persian title
+  - `description_fa` (LONGTEXT) — Persian description (rich text)
+
+**Files changed:**
+1. `app/Models/CmsPage.php`
+   - Added `title_fa` and `description_fa` to `$fillable`
+
+2. `app/Http/Controllers/admin/CmsPageController.php`
+   - Added `title_fa` and `description_fa` variables in `create()` method
+   - Added `title_fa` (nullable|string|max:255) and `description_fa` (nullable|string) to validation rules in `store()`
+   - Added both fields to the save logic in `store()`
+   - Updated `compact()` to pass Persian vars to the view
+
+3. `resources/views/admin/cms_pages/form.blade.php`
+   - Title and Title (Persian) now side by side (col-xl-6 each)
+   - Persian title input has `dir="rtl"` and Farsi placeholder: "عنوان صفحه را وارد کنید"
+   - Description (Persian) is a second Quill rich text editor below the English one
+   - Persian Quill editor has `dir="rtl"` and `font-family: 'Tahoma','Arial',sans-serif` applied — same font as other Persian fields in the project
+   - Persian description is optional — if left empty it is saved as empty string (not required)
+
+4. `resources/views/admin/cms_pages/list.blade.php`
+   - Added "Add New" button (primary, small) in the card header aligned to the right
+   - Button links to `route('admin.cms_pages.create')`
+
+**How it looks on the form:**
+- Title | Title (Persian)
+- Slug (full width, unchanged)
+- Description (English rich text editor)
+- Description (Persian rich text editor, RTL, Tahoma font)
+
+**Rollback — how to undo this completely:**
+
+Step 1 — Remove the database columns:
+```
+cd E:\DXB-APPS\tai_chi
+D:\wamp\bin\php\php8.2.29\php.exe artisan migrate:rollback --step=1
+```
+
+Step 2 — Undo file changes (4 files):
+- In `CmsPage.php`: remove `title_fa` and `description_fa` from `$fillable`
+- In `CmsPageController.php`: remove `title_fa`/`description_fa` variables, rules, and save logic
+- In `form.blade.php`: revert to single-column title, remove Persian Quill editor
+- In `list.blade.php`: remove the "Add New" button from the card header
+
+No existing data will be touched. The rollback only removes the new Persian columns.

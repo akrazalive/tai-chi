@@ -12,8 +12,10 @@ class CmsPage extends Model
 
     protected $fillable = [
         'title',
+        'title_fa',
         'slug',
         'description',
+        'description_fa',
         'status',
         'created_by',
     ];

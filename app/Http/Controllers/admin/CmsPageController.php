@@ -22,8 +22,10 @@ class CmsPageController extends Controller
     {
         $page_heading = "Create CMS Page";
         $title = '';
+        $title_fa = '';
         $slug = '';
         $description = '';
+        $description_fa = '';
         $status = 1;
 
         if (!empty($id)) {
@@ -31,13 +33,15 @@ class CmsPageController extends Controller
             $page = CmsPage::find($id);
             if ($page) {
                 $title = $page->title;
+                $title_fa = $page->title_fa;
                 $slug = $page->slug;
                 $description = $page->description;
+                $description_fa = $page->description_fa;
                 $status = $page->status;
             }
         }
 
-        return view('admin.cms_pages.form', compact('page_heading', 'id', 'title', 'slug', 'description', 'status'));
+        return view('admin.cms_pages.form', compact('page_heading', 'id', 'title', 'title_fa', 'slug', 'description', 'description_fa', 'status'));
     }
 
     public function store(Request $request)
@@ -46,7 +50,9 @@ class CmsPageController extends Controller
 
         $rules = [
             'title' => 'required|max:255',
+            'title_fa' => 'nullable|string|max:255',
             'description' => 'required',
+            'description_fa' => 'nullable|string',
             'status' => 'required|in:0,1',
         ];
 
@@ -80,7 +86,9 @@ class CmsPageController extends Controller
             }
 
             $page->title = $request->title;
+            $page->title_fa = $request->title_fa;
             $page->description = $request->description;
+            $page->description_fa = $request->description_fa;
             $page->status = $request->status;
 
             // Handle slug - auto-generate if empty, otherwise use provided
